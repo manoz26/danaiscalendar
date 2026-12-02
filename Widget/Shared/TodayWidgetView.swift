@@ -64,13 +64,19 @@ struct TodayWidgetView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 if showsEvents {
-                    eventLines(limit: day.toBuy.isEmpty ? 5 : 3, size: 13)
-                }
-                Spacer(minLength: 8)
-                if !day.toBuy.isEmpty {
-                    toBuySummary(lines: showsEvents ? 1 : 4)
-                } else if !showsEvents {
-                    empty(size: 13)
+                    eventLines(limit: day.toBuy.isEmpty ? 6 : 4, size: 13)
+                    Spacer(minLength: 8)
+                    if !day.toBuy.isEmpty {
+                        toBuySummary(lines: 1)
+                    }
+                } else {
+                    // Without the calendar: the things to buy, from the top.
+                    if !day.toBuy.isEmpty {
+                        caps("\(toBuyTitle) · \(day.toBuy.count)")
+                            .padding(.bottom, 5)
+                    }
+                    toBuyLines(limit: 5, size: 13)
+                    Spacer(minLength: 0)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -201,7 +207,8 @@ struct TodayWidgetView: View {
         Text("Nothing planned for today.")
             .font(.inter(.regular, size: size))
             .foregroundStyle(Self.secondary)
-            .lineLimit(2)
+            .lineLimit(3)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Texts

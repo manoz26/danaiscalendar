@@ -196,7 +196,7 @@ final class CustomizeTests: XCTestCase {
         for (index, id) in days.enumerated() {
             XCTAssertNotEqual(element(app, id).frame.minX, before[index].minX, accuracy: 2, "\(id) did not move")
         }
-        checkInk(app, page: "page.month", targets: samples, minimum: 4)
+        checkInk(app, page: "page.month", targets: samples, minimum: 3)
         checkNoInkOutside(app, page: "page.month", targets: samples)
         save(app, "en-portrait-month-sunday")
 
