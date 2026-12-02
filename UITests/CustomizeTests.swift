@@ -157,6 +157,64 @@ final class CustomizeTests: XCTestCase {
         save(app, "en-portrait-month-layout-back")
     }
 
+    /// The week starts on Sunday (Settings → Week starts on): the days move on the month page
+    /// and their ink with them; the week pages start on Sunday too.
+    @MainActor
+    func testWeekStartsOnSundayEnglish() throws {
+        guard isPad else { throw XCTSkip("Ink is written on the iPad.") }
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let page = ["-DCOpenPage", "month:2029-03", "-DCToday", "2029-03-21"]
+        let samples = ["section.goals", "day.2029-03-03", "day.2029-03-15", "section.todo", "section.memo"]
+        let days = ["day.2029-03-03", "day.2029-03-15"]
+        var app = launch(language: "en", region: "US", extraArguments: page + ["-DCSampleInk", "YES"])
+        waitForOrientation(app, landscape: false)
+        waitForPage(app, "2029-03")
+        settle(1.5)
+        checkInk(app, page: "page.month", targets: days, minimum: 2)
+        let before = days.map { element(app, $0).frame }
+        // Monday first: Sunday the 4th ends the first row, Monday the 5th starts the next one.
+        XCTAssertGreaterThan(element(app, "day.2029-03-04").frame.minX, element(app, "day.2029-03-05").frame.minX)
+
+        tapBarButton(app, "settings.button", label: "Settings")
+        let picker = app.buttons["settings.weekStart"]
+        XCTAssertTrue(revealInSettings(app, picker), "No 'Week starts on' in Settings")
+        picker.tap()
+        let sunday = app.buttons["Sunday"]
+        XCTAssertTrue(sunday.waitForExistence(timeout: 5), "No Sunday in the menu")
+        sunday.tap()
+        settle()
+        save(app, "en-portrait-settings-week-start")
+        tap(app, "settings.done")
+
+        waitForPage(app, "2029-03")
+        settle(1.5)
+        let sunday4 = element(app, "day.2029-03-04").frame
+        let monday5 = element(app, "day.2029-03-05").frame
+        XCTAssertLessThan(sunday4.minX, monday5.minX, "Sunday is not the first day of the week")
+        XCTAssertEqual(sunday4.midY, monday5.midY, accuracy: 2, "Sunday the 4th and Monday the 5th are not in one week")
+        for (index, id) in days.enumerated() {
+            XCTAssertNotEqual(element(app, id).frame.minX, before[index].minX, accuracy: 2, "\(id) did not move")
+        }
+        checkInk(app, page: "page.month", targets: samples, minimum: 4)
+        checkNoInkOutside(app, page: "page.month", targets: samples)
+        save(app, "en-portrait-month-sunday")
+
+        // WEEKLY 3: Sunday 11 – Saturday 17 March.
+        tapOnPage(app, "month.weekly.3")
+        waitForPage(app, "week:2029-03-11")
+        settle()
+        save(app, "en-portrait-week-sunday")
+        settle(1.5)
+        app.terminate()
+
+        // The year page and, after a restart, still Sunday.
+        app = launch(language: "en", region: "US", extraArguments: ["-DCOpenPage", "year:2029", "-DCToday", "2029-03-21"], reset: false)
+        waitForPage(app, "2029")
+        settle(1.5)
+        save(app, "en-portrait-year-sunday")
+    }
+
     @MainActor
     func testLockEnglish() throws {
         continueAfterFailure = false

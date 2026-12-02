@@ -2593,6 +2593,24 @@
         }
       }
     },
+    "Monday" : {
+      "comment" : "Settings → Week starts on: Monday.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δευτέρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monday"
+          }
+        }
+      }
+    },
     "Month" : {
       "comment" : "Birthday form: the month wheel (VoiceOver).",
       "extractionState" : "manual",
@@ -4609,6 +4627,24 @@
         }
       }
     },
+    "Sunday" : {
+      "comment" : "Settings → Week starts on: Sunday.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κυριακή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunday"
+          }
+        }
+      }
+    },
     "Sync" : {
       "comment" : "Settings → iCloud: the row with the sync status.",
       "extractionState" : "manual",
@@ -5037,6 +5073,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The tools the toolbar shows (at least one that writes), and the side of the page it is on. You can also drag it by its handle."
+          }
+        }
+      }
+    },
+    "The week starts on this day on every page, and your handwriting moves with its day. Week pages you have written come back if you switch back." : {
+      "comment" : "Settings → Pages: footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εβδομάδα ξεκινά από αυτή τη μέρα σε όλες τις σελίδες, και το χειρόγραφο πάει μαζί με τη μέρα του. Οι σελίδες εβδομάδας που έχεις γράψει ξαναφαίνονται αν γυρίσεις πίσω."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The week starts on this day on every page, and your handwriting moves with its day. Week pages you have written come back if you switch back."
           }
         }
       }
@@ -5775,6 +5829,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week page for %@"
+          }
+        }
+      }
+    },
+    "Week starts on" : {
+      "comment" : "Settings → Pages: the first day of the week on every page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εβδομάδα ξεκινά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week starts on"
           }
         }
       }

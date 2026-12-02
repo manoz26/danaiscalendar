@@ -36,9 +36,13 @@ targets:
     sources:
       - path: App/Sources
       - path: App/Resources
+      # The widget's face, also drawn by the app's debug preview (WidgetPreviewScreen).
+      - path: Widget/Shared
     dependencies:
       - package: PlannerCore
         product: PlannerCore
+      # The home screen widget (prompt 9), embedded in the app.
+      - target: DanaisCalendarWidget
     settings:
       base:
         PRODUCT_NAME: DanaisCalendar
@@ -99,6 +103,56 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+
+  # Home screen widget (prompt 9): today's events and the open things to buy. It reads
+  # what the app leaves in the App Group (widget.json), and the calendars when it may.
+  DanaisCalendarWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget/Sources
+      - path: Widget/Shared
+      - path: Widget/Resources
+      # Shared with the app: the app's language and clock, and the Inter fonts.
+      - path: App/Sources/AppLocale.swift
+      - path: App/Sources/Design/Typography.swift
+      - path: App/Resources/Fonts
+        buildPhase: resources
+    dependencies:
+      - package: PlannerCore
+        product: PlannerCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: EventKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: DanaisCalendarWidget
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+    # The same App Group as the app (repeated in the testflight workflow's checks).
+    entitlements:
+      path: Widget/DanaisCalendarWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.manoz26.danaiscalendar
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: "Danai's Calendar"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, el]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # The widget reads the calendars with the app's access; it never asks. Translated in Widget/Resources/InfoPlist.xcstrings.
+        NSCalendarsFullAccessUsageDescription: "Danai's Calendar prints the events of your calendars in the day cells, under your handwriting, and lets you add, change and delete them. Your events stay in Apple Calendar."
+        UIAppFonts:
+          - Inter-Regular.ttf
+          - Inter-Medium.ttf
+          - Inter-SemiBold.ttf
+          - Inter-Bold.ttf
 
   DanaisCalendarTests:
     type: bundle.unit-test

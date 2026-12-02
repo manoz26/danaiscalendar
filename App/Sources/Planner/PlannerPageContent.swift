@@ -16,6 +16,8 @@ struct PlannerData: Equatable {
     var eventClock: EventClock = .standard
     /// Her month pages (Settings → Month page).
     var monthLayouts = MonthLayouts()
+    /// The first day of the week (Settings → Week starts on).
+    var firstWeekday: Weekday = .defaultFirst
 }
 
 /// What one planner page shows: its printed template, and the parts VoiceOver and the
@@ -36,14 +38,14 @@ struct PlannerPageContent: Equatable {
     /// `month` is the month she is in: a week page prints the days of other months in grey.
     init(page: PlannerPage, today: PlannerDate, locale: Locale, data: PlannerData = PlannerData(), month: YearMonth? = nil) {
         self.page = page
-        layout = PageLayoutStamp.current(for: page, monthLayouts: data.monthLayouts)
+        layout = PageLayoutStamp.current(for: page, firstWeekday: data.firstWeekday, monthLayouts: data.monthLayouts)
         switch page {
         case .year(let year):
             let eventDays = EventLayout.days(
                 with: data.events, from: PlannerDate(year: year, month: 1, day: 1),
                 through: PlannerDate(year: year, month: 12, day: 31), calendar: data.eventClock.calendar
             )
-            template = YearPageTemplate.make(year: year, locale: locale, today: today, eventDays: eventDays)
+            template = YearPageTemplate.make(year: year, firstWeekday: data.firstWeekday, locale: locale, today: today, eventDays: eventDays)
             identifier = "page.year"
             let name = String(year)
             accessibilityLabel = String(localized: "Year page for \(name)", comment: "VoiceOver: the year page, e.g. 'Year page for 2026'.")
@@ -53,11 +55,12 @@ struct PlannerPageContent: Equatable {
             let options = data.monthLayouts.layout(for: month)
             let todos = TypedLists.printed(data.todos.filter { $0.month == month }, lineCount: options.rows)
             let pinned = Sketch.pinned(data.sketches)
-            let inkedWeeks = Set(PlannerWeek.weeks(of: month).enumerated()
+            let inkedWeeks = Set(PlannerWeek.weeks(of: month, firstWeekday: data.firstWeekday).enumerated()
                 .filter { data.inkedWeeks.contains($0.element) }
                 .map { $0.offset + 1 })
             template = MonthPageTemplate.make(
-                month: month, layout: options, locale: locale, labels: Self.labels, today: today, birthdays: notes,
+                month: month, firstWeekday: data.firstWeekday, layout: options, locale: locale, labels: Self.labels,
+                today: today, birthdays: notes,
                 journalDays: data.journal.datedDays, sketchDays: Set(pinned.keys),
                 todos: todos.items, todoOverflow: todos.overflow, inkedWeeks: inkedWeeks,
                 events: data.events, eventClock: data.eventClock
@@ -577,6 +580,14 @@ enum LaunchOptions {
     /// `-DCLock app|journal`: the lock on, as if she had turned it on (`AppLock`).
     static var lockMode: LockMode? {
         value(after: "-DCLock").flatMap(LockMode.init(rawValue:))
+    }
+
+    /// `-DCWidgetPreview YES`: the widget in its sizes instead of the planner (`WidgetPreviewScreen`).
+    static var widgetPreview: Bool { ProcessInfo.processInfo.arguments.contains("-DCWidgetPreview") }
+
+    /// `-DCWeekStart sunday|monday`: the first day of the week (`SettingsBook`).
+    static var weekStart: Weekday? {
+        value(after: "-DCWeekStart").flatMap { Weekday(key: $0.lowercased()) }
     }
 
     /// `-DCMonthLayout test|standard`: her month page for every month (`SettingsBook`).

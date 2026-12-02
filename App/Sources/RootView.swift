@@ -239,7 +239,8 @@ struct RootView: View {
             inkedWeeks: ink.inkedWeeks,
             events: pageEvents,
             eventClock: EventClock.current,
-            monthLayouts: settings.settings.monthLayouts
+            monthLayouts: settings.settings.monthLayouts,
+            firstWeekday: settings.settings.firstWeekday
         )
     }
 
@@ -483,7 +484,7 @@ struct RootView: View {
                 return
             }
             if case .weekly(let number) = region.id, case .month(let month) = page {
-                let weeks = PlannerWeek.weeks(of: month)
+                let weeks = PlannerWeek.weeks(of: month, firstWeekday: settings.settings.firstWeekday)
                 if weeks.indices.contains(number - 1) {
                     open(.week(weeks[number - 1]))
                 }

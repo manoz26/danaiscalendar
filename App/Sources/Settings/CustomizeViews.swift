@@ -412,7 +412,7 @@ private struct PaperPreview: View {
         let locale = AppLocale.current
         let today = PlannerDate(date: AppClock.now, calendar: PlannerLocale.calendar(locale: locale))
         let month = MonthPageTemplate.make(
-            month: today.yearMonth, locale: locale, labels: PlannerPageContent.labels, today: today
+            month: today.yearMonth, firstWeekday: WeekStart.first, locale: locale, labels: PlannerPageContent.labels, today: today
         )
         let heading = JournalHeading.texts(title: "", date: today, locale: locale)
         let journal = JournalPageTemplate.make(

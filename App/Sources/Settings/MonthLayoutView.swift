@@ -28,7 +28,10 @@ struct MonthLayoutSettingsView: View {
         List {
             Section {
                 PrintedPage(
-                    template: MonthPageTemplate.make(month: month, layout: draft, locale: AppLocale.current, labels: labels, today: today),
+                    template: MonthPageTemplate.make(
+                        month: month, firstWeekday: settings.settings.firstWeekday, layout: draft,
+                        locale: AppLocale.current, labels: labels, today: today
+                    ),
                     look: settings.settings.look, width: 230
                 )
                 .frame(maxWidth: .infinity)

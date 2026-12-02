@@ -2,13 +2,19 @@ name: testflight
 
 # Every push to main whose `ci` run passes ends up as a TestFlight build.
 # Manual runs (Actions → testflight → Run workflow) are allowed on main, but only for a
-# commit that already has a green `ci` run.
+# commit that already has a green `ci` run. On another branch only a dry run is allowed
+# (upload: false): archive, cloud signing and the checks, without uploading anything.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to App Store Connect (only on main). false: a dry run of the signing."
+        type: boolean
+        default: true
 
 concurrency:
   group: testflight
@@ -22,7 +28,7 @@ jobs:
   upload:
     name: Archive, sign, upload
     if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || !inputs.upload)) ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
@@ -40,6 +46,8 @@ jobs:
       ARCHIVE: build/DanaisCalendar.xcarchive
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      # Manual runs with upload: false stop after the checks (a dry run of the signing).
+      UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -114,9 +122,20 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$bundle_id" "$entitlements"
           /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$entitlements"
 
-          # Nested code first (none today, but frameworks or extensions may come).
-          find "$app" -mindepth 2 \( -name '*.framework' -o -name '*.dylib' -o -name '*.appex' \) -prune \
+          # Nested code first: frameworks, then the widget with its own entitlements (App Group).
+          find "$app" -mindepth 2 \( -name '*.framework' -o -name '*.dylib' \) -prune \
             -exec codesign --force --sign - --timestamp=none {} \;
+          for appex in "$app"/PlugIns/*.appex; do
+            [ -d "$appex" ] || continue
+            appex_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$appex/Info.plist")
+            appex_entitlements="build/archive-entitlements-$(basename "$appex" .appex).plist"
+            cp Widget/DanaisCalendarWidget.entitlements "$appex_entitlements"
+            /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$appex_id" "$appex_entitlements"
+            /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$appex_entitlements"
+            codesign --force --sign - --timestamp=none --generate-entitlement-der \
+              --entitlements "$appex_entitlements" "$appex"
+            codesign -d --entitlements - "$appex"
+          done
           codesign --force --sign - --timestamp=none --generate-entitlement-der \
             --entitlements "$entitlements" "$app"
           codesign -d --entitlements - "$app"
@@ -184,10 +203,35 @@ jobs:
 
           build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
           if [ "$build" != "$BUILD_NUMBER" ]; then echo "::error::CFBundleVersion is $build, expected $BUILD_NUMBER"; failed=1; fi
+
+          # The widget: signed for distribution too, with the App Group, the same version.
+          appex="$app/PlugIns/DanaisCalendarWidget.appex"
+          if [ ! -d "$appex" ]; then
+            echo "::error::The widget is not in the app"; failed=1
+          else
+            codesign --verify --strict "$appex"
+            appex_authority=$(codesign -dvv "$appex" 2>&1 | grep -m1 '^Authority=' || true)
+            case "$appex_authority" in
+              *"Apple Distribution"*|*"iPhone Distribution"*) echo "Widget signed for distribution: OK" ;;
+              *) echo "::error::The widget is not signed with a distribution certificate"; failed=1 ;;
+            esac
+            codesign -d --entitlements - --xml "$appex" > build/final-widget-entitlements.plist
+            plutil -p build/final-widget-entitlements.plist | tee build/logs/final-widget-entitlements.txt
+            key=com.apple.security.application-groups
+            want=$(/usr/libexec/PlistBuddy -c "Print :$key" Widget/DanaisCalendarWidget.entitlements)
+            got=$(/usr/libexec/PlistBuddy -c "Print :$key" build/final-widget-entitlements.plist 2>/dev/null || echo missing)
+            if [ "$want" = "$got" ]; then echo "Widget $key: OK"; else echo "::error::Widget $key is $got, expected $want"; failed=1; fi
+            for field in CFBundleVersion CFBundleShortVersionString; do
+              a=$(/usr/libexec/PlistBuddy -c "Print :$field" "$app/Info.plist")
+              w=$(/usr/libexec/PlistBuddy -c "Print :$field" "$appex/Info.plist")
+              if [ "$a" = "$w" ]; then echo "Widget $field $w: OK"; else echo "::error::Widget $field is $w, the app's $a"; failed=1; fi
+            done
+          fi
           echo "Version $APP_VERSION ($build), commit ${SHA:0:7}"
           exit $failed
 
       - name: Upload to App Store Connect
+        if: env.UPLOAD == 'true'
         run: |
           set -o pipefail
           xcodebuild -exportArchive \
@@ -205,6 +249,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Wait for App Store Connect processing
+        if: env.UPLOAD == 'true'
         timeout-minutes: 30
         run: |
           swiftc -swift-version 5 -parse-as-library scripts/ci/asc-wait-for-build.swift -o build/asc-wait-for-build

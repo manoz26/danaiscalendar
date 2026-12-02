@@ -89,6 +89,8 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case lock
     /// Her month page: boxes, titles, lines (for all months, or from a month on).
     case monthLayouts
+    /// The first day of the week on every page (year, month, week), e.g. "sunday".
+    case firstWeekday
 }
 
 // MARK: - The settings
@@ -103,11 +105,13 @@ public struct PlannerSettings: Sendable, Equatable {
     public var paper: PaperSettings
     public var lock: LockMode
     public var monthLayouts: MonthLayouts
+    /// The first column of every week grid and the first day of every week page.
+    public var firstWeekday: Weekday
 
     public init(
         palette: [InkColor] = InkPalette.colors, widths: ToolWidths = ToolWidths(), favorites: [FavoritePen] = [],
         toolbarTools: [InkTool] = InkTool.allCases, paper: PaperSettings = PaperSettings(), lock: LockMode = .off,
-        monthLayouts: MonthLayouts = MonthLayouts()
+        monthLayouts: MonthLayouts = MonthLayouts(), firstWeekday: Weekday = .defaultFirst
     ) {
         self.palette = InkPalette.valid(palette)
         self.widths = widths
@@ -116,6 +120,7 @@ public struct PlannerSettings: Sendable, Equatable {
         self.paper = paper
         self.lock = lock
         self.monthLayouts = monthLayouts
+        self.firstWeekday = firstWeekday
     }
 
     public init(file: SettingsFile) {
@@ -126,7 +131,8 @@ public struct PlannerSettings: Sendable, Equatable {
             toolbarTools: file.value(.toolbarTools, as: [InkTool].self) ?? InkTool.allCases,
             paper: file.value(.paper, as: PaperSettings.self) ?? PaperSettings(),
             lock: file.value(.lock, as: LockMode.self) ?? .off,
-            monthLayouts: file.value(.monthLayouts, as: MonthLayouts.self) ?? MonthLayouts()
+            monthLayouts: file.value(.monthLayouts, as: MonthLayouts.self) ?? MonthLayouts(),
+            firstWeekday: file.value(.firstWeekday, as: String.self).flatMap(Weekday.init(key:)) ?? .defaultFirst
         )
     }
 

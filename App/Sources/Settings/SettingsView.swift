@@ -79,8 +79,23 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("settings.month")
                     .listRowBackground(Paper.background)
+                    Picker(selection: Binding(get: { settings.settings.firstWeekday }, set: { settings.setFirstWeekday($0) })) {
+                        Text("Monday", comment: "Settings → Week starts on: Monday.").tag(Weekday.monday)
+                        Text("Sunday", comment: "Settings → Week starts on: Sunday.").tag(Weekday.sunday)
+                    } label: {
+                        Text("Week starts on")
+                            .font(.inter(.regular, size: 17, relativeTo: .body))
+                            .foregroundStyle(Paper.ink)
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("settings.weekStart")
+                    .listRowBackground(Paper.background)
                 } header: {
                     CapsLabel("Pages")
+                } footer: {
+                    Text("The week starts on this day on every page, and your handwriting moves with its day. Week pages you have written come back if you switch back.")
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(Paper.secondary)
                 }
 
                 LockSection(settings: settings, lock: lock)

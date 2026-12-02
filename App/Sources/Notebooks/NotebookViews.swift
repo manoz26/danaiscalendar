@@ -3,11 +3,17 @@ import UIKit
 import UniformTypeIdentifiers
 import PlannerCore
 
-/// The calendar of the date pickers: the app's language, weeks starting on Monday like the planner.
+/// The first day of the week she chose (Settings), kept here for the date pickers.
+@MainActor
+enum WeekStart {
+    static var first: Weekday = .defaultFirst
+}
+
+/// The calendar of the date pickers: the app's language, weeks starting on the same day as the planner's.
 @MainActor
 func pickerCalendar() -> Calendar {
     var calendar = PlannerLocale.calendar(locale: AppLocale.current)
-    calendar.firstWeekday = Weekday.defaultFirst.rawValue
+    calendar.firstWeekday = WeekStart.first.rawValue
     return calendar
 }
 

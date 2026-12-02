@@ -116,6 +116,11 @@ jobs:
           echo "App: $app"
           ls "$app" | tee build/logs/app-bundle.txt
           plutil -p "$app/Info.plist" | tee -a build/logs/app-bundle.txt
+          # The widget (prompt 9) is embedded in the app.
+          widget="$app/PlugIns/DanaisCalendarWidget.appex"
+          if [ ! -d "$widget" ]; then echo "::error::The widget is not in the app"; exit 1; fi
+          ls "$widget" | tee -a build/logs/app-bundle.txt
+          plutil -p "$widget/Info.plist" | tee -a build/logs/app-bundle.txt
 
       # The simulator once killed the test app before it connected ("Test crashed with signal
       # term before establishing connection"): that, and only that, is tried once more.

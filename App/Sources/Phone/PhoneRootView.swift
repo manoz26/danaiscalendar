@@ -301,7 +301,8 @@ struct PhoneRootView: View {
             inkedWeeks: ink.inkedWeeks,
             events: events(on: page),
             eventClock: EventClock.current,
-            monthLayouts: settings.settings.monthLayouts
+            monthLayouts: settings.settings.monthLayouts,
+            firstWeekday: settings.settings.firstWeekday
         )
     }
 
@@ -505,7 +506,7 @@ struct PhoneRootView: View {
                 return
             }
             if case .weekly(let number) = region.id, case .month(let shown) = page {
-                let weeks = PlannerWeek.weeks(of: shown)
+                let weeks = PlannerWeek.weeks(of: shown, firstWeekday: settings.settings.firstWeekday)
                 if weeks.indices.contains(number - 1) {
                     open(.week(weeks[number - 1]))
                 }
@@ -592,7 +593,7 @@ struct PhoneRootView: View {
                 showsWeek: showsWeek,
                 onOpenWeek: {
                     self.sheet = nil
-                    open(.week(PlannerWeek(containing: date)))
+                    open(.week(PlannerWeek(containing: date, firstWeekday: settings.settings.firstWeekday)))
                 },
                 onOpenJournalPage: {
                     self.sheet = nil
@@ -848,7 +849,7 @@ extension InkController {
     /// The lines of a typed list's page that have handwriting: a new typed item never
     /// takes one of them.
     func inkedLines(of list: TypedListKind, today: PlannerDate, locale: Locale) -> Set<Int> {
-        let template = PlannerPageContent(page: list.page, today: today, locale: locale, data: PlannerData(monthLayouts: settings.monthLayouts)).template
+        let template = PlannerPageContent(page: list.page, today: today, locale: locale, data: PlannerData(monthLayouts: settings.monthLayouts, firstWeekday: settings.firstWeekday)).template
         return Set(inkedRegions(of: list.page, template: template).compactMap { list.line(of: $0) })
     }
 }

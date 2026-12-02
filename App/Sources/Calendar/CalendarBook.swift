@@ -158,15 +158,3 @@ final class CalendarBook {
         revision += 1
     }
 }
-
-extension EventClock {
-    /// The device's clock (12 or 24 hours, as set in the iPad's settings) in the app's language.
-    @MainActor
-    static var current: EventClock {
-        let cycle = Locale.current.hourCycle
-        return EventClock(
-            calendar: PlannerLocale.calendar(locale: AppLocale.current),
-            uses24Hour: cycle == .zeroToTwentyThree || cycle == .oneToTwentyFour
-        )
-    }
-}

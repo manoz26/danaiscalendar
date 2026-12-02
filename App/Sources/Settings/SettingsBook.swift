@@ -62,6 +62,13 @@ final class SettingsBook {
         set(.monthLayouts, layouts.entries.isEmpty ? nil : layouts)
     }
 
+    /// The first day of the week on every page: Monday (the default) or Sunday.
+    func setFirstWeekday(_ day: Weekday) {
+        guard day != settings.firstWeekday else { return }
+        AppLog.info("Week starts on \(day.key)")
+        set(.firstWeekday, day == .defaultFirst ? nil : day.key)
+    }
+
     /// Settings back to the defaults ("Reset" of a section), on every device.
     func reset(_ keys: [SettingKey]) {
         for key in keys {
@@ -155,7 +162,7 @@ final class SettingsBook {
     #if DEBUG
     /// `-DCSampleSettings YES` (UI tests): a palette of eight, two favourite pens, wider pens
     /// and no lasso, as if she had set them. `-DCDarkPaper YES`: dark paper; `-DCLineStrength
-    /// faint|strong`, `-DCLock app|journal`.
+    /// faint|strong`, `-DCLock app|journal`, `-DCWeekStart sunday|monday`.
     func applyTestSettingsIfRequested() {
         if LaunchOptions.sampleSettings {
             var palette = InkPalette.colors
@@ -176,6 +183,7 @@ final class SettingsBook {
         if let strength = LaunchOptions.lineStrength { paper.lineStrength = strength }
         setPaper(paper)
         if let lock = LaunchOptions.lockMode { setLock(lock) }
+        if let day = LaunchOptions.weekStart { setFirstWeekday(day) }
         if let name = LaunchOptions.monthLayout {
             var layouts = settings.monthLayouts
             switch name {

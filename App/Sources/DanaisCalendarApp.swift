@@ -21,6 +21,8 @@ struct DanaisCalendarApp: App {
     @State private var settings: SettingsBook
     /// Face ID / Touch ID / passcode, when she turned it on.
     @State private var lock: AppLock
+    /// What the home screen widget shows (prompt 9).
+    @State private var widgetFeed = WidgetFeed()
 
     init() {
         Chrome.apply()
@@ -54,7 +56,9 @@ struct DanaisCalendarApp: App {
         journal.newPaper = settings.settings.paper
         let lock = AppLock(mode: settings.settings.lock)
         lists.monthLayouts = settings.settings.monthLayouts
+        WeekStart.first = settings.settings.firstWeekday
         settings.onChange = { [weak ink, weak journal, weak lock, weak lists] new in
+            WeekStart.first = new.firstWeekday
             ink?.apply(new)
             journal?.newPaper = new.paper
             lock?.mode = new.lock
@@ -77,6 +81,27 @@ struct DanaisCalendarApp: App {
 
     var body: some Scene {
         WindowGroup {
+            root
+                .modifier(WidgetFeedUpdates(feed: widgetFeed, calendar: appleCalendar, lists: lists))
+        }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        #if DEBUG
+        if LaunchOptions.widgetPreview {
+            WidgetPreviewScreen(feed: widgetFeed)
+        } else {
+            planner
+        }
+        #else
+        planner
+        #endif
+    }
+
+    @ViewBuilder
+    private var planner: some View {
+        Group {
             // The iPad writes; the iPhone shows what was written and adds typed things.
             if UIDevice.current.userInterfaceIdiom == .phone {
                 PhoneRootView(

@@ -9,6 +9,8 @@ PROMPTS.md
 *.xcworkspace/
 App/Info.plist
 App/DanaisCalendar.entitlements
+Widget/Info.plist
+Widget/DanaisCalendarWidget.entitlements
 
 # Build output and downloaded CI artifacts
 build/

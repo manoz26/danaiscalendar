@@ -149,9 +149,16 @@ public struct PageLayoutStamp: Sendable, Equatable {
         self.changed = changed
     }
 
-    /// The same printed places (the date of the choice aside): no ink has to move.
+    /// The same printed places (the date of the choice aside): no ink has to move. The first
+    /// day of the week only moves things on year and month pages (a week page's days are in
+    /// its name; journal pages, sketches and To Buy have no days).
     public static func == (a: PageLayoutStamp, b: PageLayoutStamp) -> Bool {
-        a.firstWeekday == b.firstWeekday && a.monthLayout == b.monthLayout && a.geometryName == b.geometryName
+        a.geometryName == b.geometryName && a.monthLayout == b.monthLayout
+            && (a.firstWeekday == b.firstWeekday || !a.hasWeekGrid)
+    }
+
+    private var hasWeekGrid: Bool {
+        geometryName == "month" || name.hasPrefix("year-")
     }
 
     /// `month-v1` and `month-v2` print their boxes in the same places.
@@ -160,10 +167,18 @@ public struct PageLayoutStamp: Sendable, Equatable {
     }
 
     /// The regions ink is anchored to on this layout, parked ones included, for pages whose
-    /// layout can change (month pages); `nil` for the others.
+    /// layout can change: month pages (her boxes, the first day of the week) and year pages
+    /// (the first day of the week); `nil` for the others. A week page never changes: with
+    /// another first day the same days are another page.
     public func anchorRegions(for page: PlannerPage) -> [PageRegion]? {
-        guard case .month(let month) = page else { return nil }
-        return MonthPageLayout(month: month, firstWeekday: firstWeekday, layout: monthLayout ?? .standard).anchorRegions
+        switch page {
+        case .month(let month):
+            MonthPageLayout(month: month, firstWeekday: firstWeekday, layout: monthLayout ?? .standard).anchorRegions
+        case .year(let year):
+            YearPageLayout(year: year, firstWeekday: firstWeekday).regions
+        default:
+            nil
+        }
     }
 
     /// Where each stroke (by its bounds, in canvas units) goes when the page moves from this

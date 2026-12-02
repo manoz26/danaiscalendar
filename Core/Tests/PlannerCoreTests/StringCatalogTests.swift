@@ -6,16 +6,19 @@ import Testing
 /// source tree, so a missing Greek or English text fails in the first seconds of CI.
 @Suite("String catalog")
 struct StringCatalogTests {
-    private static let resources = URL(fileURLWithPath: #filePath)
+    private static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent() // PlannerCoreTests
         .deletingLastPathComponent() // Tests
         .deletingLastPathComponent() // Core
         .deletingLastPathComponent() // repo root
-        .appending(path: "App/Resources")
 
-    @Test(arguments: ["Localizable.xcstrings", "InfoPlist.xcstrings"])
+    /// The app's catalogs and the widget's (prompt 9).
+    @Test(arguments: [
+        "App/Resources/Localizable.xcstrings", "App/Resources/InfoPlist.xcstrings",
+        "Widget/Resources/Localizable.xcstrings", "Widget/Resources/InfoPlist.xcstrings",
+    ])
     func everyStringIsTranslatedIntoEnglishAndGreek(catalogName: String) throws {
-        let data = try Data(contentsOf: Self.resources.appending(path: catalogName))
+        let data = try Data(contentsOf: Self.root.appending(path: catalogName))
         let catalog = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(catalog["sourceLanguage"] as? String == "en")
         let strings = try #require(catalog["strings"] as? [String: Any])
