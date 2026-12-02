@@ -99,14 +99,20 @@ struct TodayWidgetView: View {
                 .frame(maxHeight: 16)
             if showsEvents {
                 eventLines(limit: day.toBuy.isEmpty ? 10 : 6, size: 14, spacing: 7)
-            }
-            Spacer(minLength: 12)
-            if !day.toBuy.isEmpty {
-                caps(toBuyTitle)
-                    .padding(.bottom, 6)
-                toBuyLines(limit: showsEvents ? 4 : 9, size: 14, spacing: 6, withBoxes: true)
-            } else if !showsEvents {
-                empty(size: 14)
+                Spacer(minLength: 12)
+                if !day.toBuy.isEmpty {
+                    caps(toBuyTitle)
+                        .padding(.bottom, 6)
+                    toBuyLines(limit: 4, size: 14, spacing: 6, withBoxes: true)
+                }
+            } else {
+                // Without the calendar: the things to buy (or nothing planned) under the date.
+                if !day.toBuy.isEmpty {
+                    caps(toBuyTitle)
+                        .padding(.bottom, 6)
+                }
+                toBuyLines(limit: 9, size: 14, spacing: 6, withBoxes: true)
+                Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
