@@ -115,14 +115,21 @@ struct RootView: View {
                 actions: barActions
             )
             HStack(spacing: 0) {
-                PlannerCanvas(
-                    ink: ink,
-                    content: content,
-                    drawWithFinger: drawWithFinger,
-                    onTap: { point in handleTap(at: point, in: content.template) },
-                    onLongPress: { point in handleLongPress(at: point, in: content.template) },
-                    onSwipe: { offset in handleSwipe(offset) }
-                )
+                GeometryReader { proxy in
+                    // Room for the tool bar where the page's own margin is too narrow for it
+                    // (iPad in portrait, Split View), so it never covers a date or an event.
+                    let inset = ink.canDraw ? InkToolbarOverlay.pageInset(forWidth: proxy.size.width) : 0
+                    PlannerCanvas(
+                        ink: ink,
+                        content: content,
+                        drawWithFinger: drawWithFinger,
+                        onTap: { point in handleTap(at: point, in: content.template) },
+                        onLongPress: { point in handleLongPress(at: point, in: content.template) },
+                        onSwipe: { offset in handleSwipe(offset) }
+                    )
+                    .padding(ink.toolbarSide == .leading ? .leading : .trailing, inset)
+                    .animation(.snappy(duration: 0.25), value: ink.toolbarSide)
+                }
                 .overlay(alignment: .bottomTrailing) {
                     SyncBadge(sync: sync, page: page)
                         .padding(12)

@@ -19,6 +19,19 @@ struct InkToolbarOverlay: View {
     /// More colours than this go in two columns.
     private static let colorsPerColumn = 6
 
+    /// Distance from the edge of the page area to the bar's far side, plus a little air.
+    private static let reach: CGFloat = 10 + width + 8
+
+    /// How far the page moves away from the bar's edge so that the bar sits in the page's
+    /// margin and not over a date or an event: nothing when the margin is wide enough
+    /// (landscape), a little in portrait and in Split View.
+    static func pageInset(forWidth areaWidth: CGFloat) -> CGFloat {
+        let marginFraction = MonthPageLayout.margin / PageCanvas.size.width
+        guard areaWidth > reach * 2 else { return 0 }
+        // The page shrinks with the inset, and so does its margin: inset + margin(width - inset) = reach.
+        return max(0, ((reach - marginFraction * areaWidth) / (1 - marginFraction)).rounded(.up))
+    }
+
     var body: some View {
         GeometryReader { proxy in
             // A small screen (or many colours and favourites): the bar scrolls instead of

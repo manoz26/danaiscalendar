@@ -185,17 +185,30 @@ final class InkController {
         }
 
         finishLine()
+        let turning = page != nil
         if let page {
             library.save(page)
         }
         remoteBase = nil
         page = content.page
         layout = content.layout
-        setTemplate(content)
-        #if DEBUG
-        addSampleInkIfRequested(content)
-        #endif
-        putInkOnCanvas(resetZoom: true)
+        let swap: @MainActor () -> Void = {
+            self.setTemplate(content)
+            #if DEBUG
+            self.addSampleInkIfRequested(content)
+            #endif
+            self.putInkOnCanvas(resetZoom: true)
+        }
+        if turning && !UIAccessibility.isReduceMotionEnabled && canvas.window != nil {
+            // A quiet cross-fade from one page to the next, like turning paper (none with Reduce Motion).
+            UIView.transition(
+                with: canvas, duration: 0.18,
+                options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState],
+                animations: swap
+            )
+        } else {
+            swap()
+        }
         library.preload(content.page.neighbors)
     }
 
