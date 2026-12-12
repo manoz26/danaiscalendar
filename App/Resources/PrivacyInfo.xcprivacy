@@ -24,6 +24,15 @@
 				<string>CA92.1</string>
 			</array>
 		</dict>
+		<!-- System boot time: ProcessInfo.systemUptime times how long the Pencil rests at the end of a stroke (hold to straighten), only inside the app. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>
