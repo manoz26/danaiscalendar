@@ -16,6 +16,7 @@ extension XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)"]
             + (reset ? ["-DCResetData", "YES"] : [])
+            + (extraArguments.contains("-DCIntro") ? [] : ["-DCIntro", "no"])
             + extraArguments
         app.launch()
         return app

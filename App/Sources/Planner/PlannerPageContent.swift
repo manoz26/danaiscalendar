@@ -600,6 +600,12 @@ enum LaunchOptions {
         value(after: "-DCUnlock").map { $0.lowercased() != "no" }
     }
 
+    /// `-DCIntro yes|no`: the first launch's three screens, whatever is saved. The UI tests
+    /// always say which (`launch()` says no), since they start without data.
+    static var intro: Bool? {
+        value(after: "-DCIntro").map { $0.lowercased() != "no" }
+    }
+
     private static func value(after flag: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
@@ -623,7 +629,7 @@ enum LaunchOptions {
         if !keepCloud {
             try? FileManager.default.removeItem(at: fakeCloudFolder)
         }
-        for key in InkDefaults.all + CalendarDefaults.all + PhoneDefaults.all {
+        for key in InkDefaults.all + CalendarDefaults.all + PhoneDefaults.all + [Intro.seenKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         AppLog.info("Test data reset")

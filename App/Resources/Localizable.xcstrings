@@ -6102,6 +6102,204 @@
           }
         }
       }
+    },
+    "Write like on paper" : {
+      "comment" : "First launch (iPad), big title of the first screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γράψε όπως στο χαρτί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write like on paper"
+          }
+        }
+      }
+    },
+    "Your pages, with you" : {
+      "comment" : "First launch (iPhone), big title of the first screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι σελίδες σου, μαζί σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your pages, with you"
+          }
+        }
+      }
+    },
+    "A sketch, any time" : {
+      "comment" : "First launch, big title of the second screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα σκίτσο, όποτε θες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sketch, any time"
+          }
+        }
+      }
+    },
+    "Every day has its own page" : {
+      "comment" : "First launch, big title of the third screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε μέρα έχει τη σελίδα της"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day has its own page"
+          }
+        }
+      }
+    },
+    "Apple Pencil writes. Your finger scrolls and opens pages." : {
+      "comment" : "First launch (iPad), under \"Write like on paper\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Apple Pencil γράφει. Το δάχτυλο κυλάει και ανοίγει σελίδες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pencil writes. Your finger scrolls and opens pages."
+          }
+        }
+      }
+    },
+    "What you write on your iPad with Apple Pencil is here too, through your iCloud." : {
+      "comment" : "First launch (iPhone), under \"Your pages, with you\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ό,τι γράφεις στο iPad με το Apple Pencil είναι κι εδώ, μέσα από το iCloud σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you write on your iPad with Apple Pencil is here too, through your iCloud."
+          }
+        }
+      }
+    },
+    "Tap %@ at the top of the page for a blank sheet." : {
+      "comment" : "First launch (iPad), under \"A sketch, any time\". The placeholder is the symbol of the New sketch button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάτησε %@ στο πάνω μέρος για ένα λευκό φύλλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap %@ at the top of the page for a blank sheet."
+          }
+        }
+      }
+    },
+    "Your iPad sketches are in the Journal tab." : {
+      "comment" : "First launch (iPhone), under \"A sketch, any time\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα σκίτσα από το iPad είναι στην καρτέλα «Τετράδιο»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPad sketches are in the Journal tab."
+          }
+        }
+      }
+    },
+    "Press and hold a day to open it." : {
+      "comment" : "First launch, under \"Every day has its own page\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτα πατημένη μια μέρα για να ανοίξει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold a day to open it."
+          }
+        }
+      }
+    },
+    "Next" : {
+      "comment" : "First launch: button to the next screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επόμενο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "comment" : "First launch: the last screen's button, opens the planner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεκίνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

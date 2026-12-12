@@ -23,6 +23,8 @@ struct DanaisCalendarApp: App {
     @State private var lock: AppLock
     /// What the home screen widget shows (prompt 9).
     @State private var widgetFeed = WidgetFeed()
+    /// The three screens of the very first launch (prompt 10).
+    @State private var showsIntro: Bool
 
     init() {
         Chrome.apply()
@@ -30,6 +32,8 @@ struct DanaisCalendarApp: App {
         #if DEBUG
         LaunchOptions.prepareTestData()
         #endif
+        // Before anything creates its folder: is this a first launch?
+        _showsIntro = State(initialValue: Intro.shouldShow())
         let settings = SettingsBook()
         #if DEBUG
         settings.applyTestSettingsIfRequested()
@@ -101,6 +105,22 @@ struct DanaisCalendarApp: App {
 
     @ViewBuilder
     private var planner: some View {
+        ZStack {
+            if showsIntro {
+                IntroView(writes: ink.canDraw) {
+                    Intro.markSeen()
+                    withAnimation(.easeInOut(duration: 0.35)) { showsIntro = false }
+                }
+                .transition(.opacity)
+            } else {
+                pages
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var pages: some View {
         Group {
             // The iPad writes; the iPhone shows what was written and adds typed things.
             if UIDevice.current.userInterfaceIdiom == .phone {
