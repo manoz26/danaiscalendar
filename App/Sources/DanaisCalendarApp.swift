@@ -34,6 +34,9 @@ struct DanaisCalendarApp: App {
         #endif
         // Before anything creates its folder: is this a first launch?
         _showsIntro = State(initialValue: Intro.shouldShow())
+        #if DEBUG
+        Story.seedIfRequested()
+        #endif
         let settings = SettingsBook()
         #if DEBUG
         settings.applyTestSettingsIfRequested()

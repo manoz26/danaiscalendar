@@ -70,6 +70,29 @@ final class SampleCalendarSource: CalendarSource {
         masters += busy.map { timed($0.1, 21, $0.0, in: $0.0 == 10 ? "work" : "home") }
     }
 
+    /// The events of the App Store screenshots (`Story`), all in one calendar.
+    init(story: Story, calendar: Calendar) {
+        access = .allowed
+        self.calendar = calendar
+        sampleCalendars = [EventCalendar(id: "home", title: "Home", source: "iCloud", canEdit: true)]
+        masters = story.events.map { event in
+            let time = (event.time ?? "0:00").split(separator: ":").compactMap { Int($0) }
+            func date(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+                calendar.date(from: DateComponents(
+                    year: Story.month.year, month: Story.month.month, day: day, hour: hour, minute: minute
+                )) ?? Date()
+            }
+            let start = date(event.first, time.first ?? 0, time.last ?? 0)
+            let end = event.time == nil
+                ? date(event.last, 23, 59).addingTimeInterval(59)
+                : start.addingTimeInterval(TimeInterval(event.minutes * 60))
+            return Master(
+                id: UUID().uuidString, title: event.title, start: start, end: end,
+                isAllDay: event.time == nil, calendarID: "home"
+            )
+        }
+    }
+
     func requestAccess() async -> CalendarAccess {
         access = .allowed
         AppLog.info("Sample calendar access allowed")

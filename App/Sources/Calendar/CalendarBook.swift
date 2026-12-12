@@ -53,6 +53,9 @@ final class CalendarBook {
 
     private static func makeSource() -> CalendarSource {
         #if DEBUG
+        if let story = Story.current {
+            return SampleCalendarSource(story: story, calendar: PlannerLocale.calendar(locale: AppLocale.current))
+        }
         if let sample = LaunchOptions.sampleEvents {
             let greek = AppLocale.current.language.languageCode?.identifier == "el"
             return SampleCalendarSource(allowed: sample != "ask", greek: greek, calendar: PlannerLocale.calendar(locale: AppLocale.current))
