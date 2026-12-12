@@ -199,6 +199,8 @@ private struct IntroScene {
     /// The top left corner of the piece, and points per canvas unit.
     let origin: CGPoint
     let scale: CGFloat
+    /// Left white at the top, where a piece from the middle of a page would run under the clock.
+    let blankTop: CGFloat
 
     init(step: Int, size: CGSize, topInset: CGFloat) {
         self.size = size
@@ -239,13 +241,21 @@ private struct IntroScene {
             // The page's first line (the year) sits just under the status bar.
             origin = CGPoint(x: width == 1000 ? 0 : 30, y: 44 - (topInset + 16) * width / max(1, size.width))
             let start = cell(2, 1)
-            strokes = place(IntroInk.wave, at: CGPoint(x: 52, y: 122), color: pink, width: 4)
+            blankTop = 0
+            let title = place(IntroInk.wave, at: CGPoint(x: 52, y: 122), color: pink, width: 4)
                 + place(IntroInk.star, at: cell(0, 4), color: black, width: 4)
-                + place(IntroInk.heart, at: cell(1, 2), color: pink, width: 5)
-                + place(IntroInk.sun, at: cell(1, 5), color: black, width: 4)
-                + place(IntroInk.arrow, at: CGPoint(x: start.x - 36, y: start.y), color: blue, width: 4.5)
+            // On a wide screen only the first week is all there: nothing is drawn lower.
+            strokes = ratio > 1.3
+                ? title
+                    + place(IntroInk.heart, at: CGPoint(x: 112, y: 200), color: pink, width: 5)
+                    + place(IntroInk.sun, at: cell(0, 6), color: black, width: 4)
+                : title
+                    + place(IntroInk.heart, at: cell(1, 2), color: pink, width: 5)
+                    + place(IntroInk.sun, at: cell(1, 5), color: black, width: 4)
+                    + place(IntroInk.arrow, at: CGPoint(x: start.x - 36, y: start.y), color: blue, width: 4.5)
         case 1:
             template = nil
+            blankTop = 0
             width = max(620, 860 * ratio)
             origin = CGPoint(x: 505 - width / 2, y: 645 - width / ratio / 2)
             strokes = place(IntroInk.tulips, at: .zero, color: black, width: 5)
@@ -254,7 +264,9 @@ private struct IntroScene {
             width = min(560, max(330, 300 * ratio))
             let frame = layout.weeks[1][3].frame
             let day = CGPoint(x: frame.minX + MonthPageLayout.dayNumberOffset.x, y: frame.minY + MonthPageLayout.dayNumberOffset.y)
-            origin = CGPoint(x: day.x - width * 0.42, y: day.y - width / ratio * 0.5)
+            // From the names of the days down, under the status bar.
+            blankTop = topInset
+            origin = CGPoint(x: day.x - width * 0.42, y: layout.weeks[0][0].frame.minY - 40 - topInset * width / max(1, size.width))
             strokes = place(IntroInk.ring, at: day, color: pink, width: 3.2)
         }
         scale = size.width / width
@@ -273,6 +285,7 @@ private struct IntroScene {
         return UIGraphicsImageRenderer(size: size).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(origin: .zero, size: size))
+            context.cgContext.clip(to: CGRect(x: 0, y: blankTop, width: size.width, height: size.height - blankTop))
             context.cgContext.concatenate(transform)
             TemplateRenderer.draw(template, in: context.cgContext)
         }
