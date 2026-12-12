@@ -36,7 +36,7 @@ class Page:
     def __init__(self):
         self.strokes = []
 
-    def stroke(self, points, color=BLACK, width=2.2, marker=False):
+    def stroke(self, points, color=BLACK, width=3.0, marker=False):
         flat = [round(v, 1) for p in smooth(points) for v in p]
         self.strokes.append({"c": color, "w": width, "m": marker, "p": flat})
 
@@ -46,10 +46,10 @@ class Page:
         lines, end = write(words, x, y, size, seed=sum(map(ord, words)))
         assert right is None or end <= right, f"{words!r} ends at {end:.0f}, past {right:.0f}"
         for line in lines:
-            self.stroke(line, color, width or size * 0.19)
+            self.stroke(line, color, width or 2.1 + size * 0.11)
         return end
 
-    def draw(self, lines, x=0, y=0, scale=1.0, color=BLACK, width=2.4, marker=False):
+    def draw(self, lines, x=0, y=0, scale=1.0, color=BLACK, width=3.0, marker=False):
         for line in lines:
             self.stroke([(x + a * scale, y + b * scale) for a, b in zip(line[::2], line[1::2])], color, width, marker)
 
@@ -109,19 +109,19 @@ def month(t):
             dy = 47 + 13.5 * printed + 19
         page.text(words, x + 10, y + dy + 21 * line, size, color, right=x + COLUMN - 2)
 
-    def mark(day, lines, color=BLACK, scale=0.8, dx=78, dy=80, width=2.6):
+    def mark(day, lines, color=BLACK, scale=0.8, dx=78, dy=80, width=3.2):
         x, y = cell(day)
         page.draw(lines, x + dx, y + dy, scale, color, width)
 
     note(3, t["coffee1"], BLUE); note(3, t["coffee2"], BLUE, 1)
-    note(5, t["cinema"]); mark(5, HEART, PINK, 0.55, dx=64, dy=104, width=2.4)
+    note(5, t["cinema"]); mark(5, HEART, PINK, 0.55, dx=64, dy=104, width=3.0)
     mark(7, SUN, BLACK, 0.8, dx=66, dy=80)
     note(9, t["yoga"], GREEN)
     note(10, t["gift1"], PURPLE); note(10, t["gift2"], PURPLE, 1)
     x, y = cell(12)
     page.stroke([(x + 10, y + 91), (x + 60, y + 89), (x + 108, y + 92)], PINK, 18, marker=True)
     note(12, t["sea"], dy=96, size=11)
-    mark(13, SUN, RED, 0.6, dx=66, dy=94, width=2.4)
+    mark(13, SUN, RED, 0.6, dx=66, dy=94, width=3.0)
     mark(14, WAVES, BLUE, 1.0, dx=22, dy=88); mark(14, WAVES, BLUE, 1.0, dx=30, dy=104)
     note(16, t["yoga"], GREEN)
     note(18, t["library"])
@@ -136,7 +136,7 @@ def month(t):
         base = 1044 + 33 * (index + 4) - 9
         page.text(words, 76, base, 10.5, right=416)
         if done:
-            page.draw(TICK, 54, base - 4, 1.0, PINK, 2.6)
+            page.draw(TICK, 54, base - 4, 1.0, PINK, 3.4)
     for index, words in enumerate(t["memo"]):
         page.text(words, 456, 1044 + 33 * (index + 3) - 9, 10.5, right=940)
     return page
@@ -167,13 +167,31 @@ def journal(t):
     row = len(t["journal"]) + 2
     base = 132 + 33 * row - 9
     end = page.text(t["tomorrow"], 62, base, 12.5, PINK, right=940)
-    page.stroke([(62, base + 13), (150, base + 10), (240, base + 14), (end, base + 10)], PINK, 2.6)
+    page.stroke([(62, base + 13), (150, base + 10), (240, base + 14), (end, base + 10)], PINK, 3.4)
     top = 1010
     page.draw(BOAT, 420, top - 60, 2.0, BLACK, 4)
     page.draw(SUN, 760, top - 130, 1.7, RED, 3.6)
     for x, y, s in ((170, 90, 3.0), (470, 104, 3.2), (300, 138, 3.6), (640, 150, 2.4), (120, 190, 2.8), (430, 196, 3.4)):
         page.draw(WAVES, x, top + y, s, BLUE, 3.6)
     return page
+
+
+def more_journal(t):
+    """The other pages of the journal (the iPhone shows them small, side by side)."""
+    recipes, books, spring, crete, lines = Page(), Page(), Page(), Page(), Page()
+    for page, words, step in ((recipes, t["recipes"], 50), (books, t["books"], 50), (crete, t["crete"], 66), (lines, t["lines"], 33)):
+        for index, text in enumerate(words):
+            if text:
+                page.text(text, 66, 132 + 66 + step * index - 9, 17 if step == 50 else 22 if step == 66 else 12.5, right=940)
+    recipes.draw(HEART, 800, 1120, 2.4, PINK, 7)
+    books.draw(STAR, 790, 1110, 2.6, PURPLE, 7)
+    spring.draw(DAISY, 330, 560, 7.5, PINK, 8); spring.draw(DAISY, 690, 800, 5, PURPLE, 7)
+    spring.draw([[330, 700, 350, 860, 340, 1040, 360, 1240], [690, 890, 670, 1010, 680, 1130, 660, 1240], [344, 1000, 420, 940, 470, 960, 400, 1030, 342, 1050]], color=GREEN, width=8)
+    crete.draw(SUN, 720, 700, 3.4, RED, 7)
+    for x, y, scale in ((90, 960, 4.4), (500, 980, 4.4), (180, 1070, 4.8), (90, 1180, 4.2), (520, 1180, 4.4)):
+        crete.draw(WAVES, x, y, scale, BLUE, 7)
+    lines.draw(BOAT, 560, 900, 2.2, BLACK, 5)
+    return [recipes, books, spring, crete, lines]
 
 
 def sketch():
@@ -193,7 +211,7 @@ def to_buy(t):
         x, base = 50 + 470 * column, 150 + 33 * (row + 1) - 9
         page.text(words, x + 26, base, 11.5, right=x + 430)
         if done:
-            page.draw(TICK, x + 4, base - 4, 1.0, PINK, 2.6)
+            page.draw(TICK, x + 4, base - 4, 1.0, PINK, 3.4)
     return page
 
 
@@ -230,8 +248,12 @@ TEXTS = {
         ],
         "todos": [["Τηλέφωνο στην τράπεζα", True, 1], ["Ραντεβού για λάδια", False, 2], ["Ευχαριστήριο στη Σοφία", False, 3]],
         "toBuy": [["Γάλα", False, 1], ["Καφές", True, 2], ["Μπαταρίες", False, 3], ["Χαρτί κουζίνας", False, 4], ["Δώρο για τη Σοφία", False, 37], ["Κάρτα γενεθλίων", True, 38]],
+        "recipes": ["Πίτα με σπανάκι", "", "- σπανάκι, 1 κιλό", "- φέτα, 300 γρ", "- 4 κρεμμυδάκια", "- άνηθος, πολύς", "- φύλλο χωριάτικο", "", "50 λεπτά στους 180"],
+        "books": ["Να διαβάσω", "", "- ποίηση, το λεπτό βιβλίο", "- το δώρο της Ελένης", "- κάτι για κήπους", "- ένα αστυνομικό"],
+        "crete": ["Κρήτη!", "", "παλιό λιμάνι,", "φαράγγι αν έχει ήλιο,", "ψαράκι, ύπνος, θάλασσα"],
+        "lines": ["Έβρεχε όλη μέρα.", "Έφτιαξα σούπα και έκανα τάξη", "στα πινέλα μου.", "", "Το βράδυ είδαμε ταινία με την Ελένη."],
         "birthdays": [["Σοφία", 21], ["Ελένη", 29]],
-        "journalPages": [["", 10, "lined"], ["Συνταγές", None, "grid"], ["Βιβλία", None, "dotted"]],
+        "journalPages": [["", 10, "lined"], ["Συνταγές", None, "grid"], ["Βιβλία", None, "dotted"], ["", 7, "blank"], ["Κρήτη", None, "blank"], ["", 2, "lined"]],
     },
     "en": {
         "goal1": "draw a little every day", "goal2": "20 pages before bed",
@@ -265,8 +287,12 @@ TEXTS = {
         ],
         "todos": [["Call the bank", True, 1], ["Car service", False, 2], ["Thank-you note to Sophie", False, 3]],
         "toBuy": [["Milk", False, 1], ["Coffee", True, 2], ["Batteries", False, 3], ["Kitchen paper", False, 4], ["A gift for Sophie", False, 37], ["Birthday card", True, 38]],
+        "recipes": ["Spinach pie", "", "- spinach, 1 kilo", "- feta, 300 g", "- 4 spring onions", "- dill, a lot", "- village filo", "", "50 minutes at 180"],
+        "books": ["To read", "", "- poetry, the thin book", "- the one from Eleni", "- something on gardens", "- a good mystery"],
+        "crete": ["Crete!", "", "old harbour,", "the gorge if it is sunny,", "fish, sleep, sea"],
+        "lines": ["It rained all day.", "I made soup and tidied", "my brushes.", "", "In the evening, a film with Eleni."],
         "birthdays": [["Sophie", 21], ["Eleni", 29]],
-        "journalPages": [["", 10, "lined"], ["Recipes", None, "grid"], ["Books", None, "dotted"]],
+        "journalPages": [["", 10, "lined"], ["Recipes", None, "grid"], ["Books", None, "dotted"], ["", 7, "blank"], ["Crete", None, "blank"], ["", 2, "lined"]],
     },
 }
 
@@ -274,6 +300,7 @@ TEXTS = {
 def story(language):
     t = TEXTS[language]
     pages = {"month": month(t), "week": week(t), "journal": journal(t), "sketch": sketch(), "tobuy": to_buy(t)}
+    pages |= {f"journal{index + 2}": page for index, page in enumerate(more_journal(t))}
     return {
         "events": [{"title": a, "first": b, "last": c, "time": d, "minutes": e} for a, b, c, d, e in t["events"]],
         "todos": [{"text": a, "done": b, "line": c} for a, b, c in t["todos"]],
@@ -298,8 +325,8 @@ def preview(data, name, path):
     if name == "week":
         for b in range(8):
             for i in range(9): pen.line([(50 + 462 * (b // 4), 162 + 310 * (b % 4) + 33 * i), (488 + 462 * (b // 4), 162 + 310 * (b % 4) + 33 * i)], fill=grey)
-    if name in ("journal", "tobuy"):
-        for i in range(37): pen.line([(50, (132 if name == "journal" else 150) + 33 * i), (950, (132 if name == "journal" else 150) + 33 * i)], fill=grey)
+    if name.startswith(("journal", "tobuy")):
+        for i in range(37): pen.line([(50, (132 if name != "tobuy" else 150) + 33 * i), (950, (132 if name != "tobuy" else 150) + 33 * i)], fill=grey)
     layer = image.load() and image
     for s in data["ink"][name]:
         rgb = tuple(int(s["c"][i:i + 2], 16) for i in (0, 2, 4))

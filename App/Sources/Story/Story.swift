@@ -106,8 +106,8 @@ struct Story: Decodable {
         try addInk("week", to: .week(PlannerWeek(containing: day(10), firstWeekday: .monday)), in: root)
         try addInk("tobuy", to: .toBuy, in: root)
         try addInk("sketch", to: sketch.page, in: root)
-        if let first = pages.first {
-            try addInk("journal", to: first.page, in: root)
+        for (index, page) in pages.enumerated() {
+            try addInk(index == 0 ? "journal" : "journal\(index + 1)", to: page.page, in: root)
         }
     }
 
@@ -126,12 +126,13 @@ struct Story: Decodable {
         try write(PageFile(metadata: metadata, drawing: drawing.dataRepresentation()).encoded(), to: SyncPath(page: page).path, in: root)
     }
 
-    /// The line with the pressure of a hand: a little lighter at its ends and never quite even.
+    /// The line with the pressure of a hand: a little lighter at its ends and never quite
+    /// even. Dots and short marks keep their width (PencilKit's pen fades thin ones away).
     private static func stroke(_ stroke: Stroke) -> PKStroke {
         let count = stroke.p.count / 2
         let points = (0..<count).map { index in
             let end = min(index, count - 1 - index)
-            let taper: CGFloat = stroke.m || end > 1 ? 1 : (end == 0 ? 0.72 : 0.88)
+            let taper: CGFloat = stroke.m || end > 1 || count < 8 ? 1 : (end == 0 ? 0.84 : 0.93)
             let press: CGFloat = stroke.m ? 1 : 1 + 0.07 * sin(CGFloat(index) * 0.45)
             let width = stroke.w * taper * press
             return PKStrokePoint(

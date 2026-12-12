@@ -74,7 +74,8 @@ final class SampleCalendarSource: CalendarSource {
     init(story: Story, calendar: Calendar) {
         access = .allowed
         self.calendar = calendar
-        sampleCalendars = [EventCalendar(id: "home", title: "Home", source: "iCloud", canEdit: true)]
+        let greek = AppLocale.current.language.languageCode?.identifier == "el"
+        sampleCalendars = [EventCalendar(id: "home", title: greek ? "Σπίτι" : "Home", source: "iCloud", canEdit: true)]
         masters = story.events.map { event in
             let time = (event.time ?? "0:00").split(separator: ":").compactMap { Int($0) }
             func date(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
