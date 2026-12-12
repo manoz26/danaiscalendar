@@ -93,8 +93,25 @@ jobs:
               [ -n "$class" ] && flags="$flags -only-testing:DanaisCalendarUITests/$class"
             done
           fi
-          [ -n "$flags" ] || flags="-only-testing:DanaisCalendarUITests"
-          echo "UI_TESTS=$flags" >> "$GITHUB_ENV"
+          # All: without the App Store screenshots (they only run by name). On the iPad in two
+          # parts with the simulator restarted in between: after the drags of NotebookTests its
+          # home screen process can hang, and then every later tap waits a whole minute.
+          again=""
+          if [ -z "$flags" ]; then
+            flags="-only-testing:DanaisCalendarUITests -skip-testing:DanaisCalendarUITests/StoreScreenshotTests"
+            first="$flags"
+            for class in PenTests ScreenshotTests SyncTests WeekTests WidgetTests WishlistTests; do
+              first="$first -skip-testing:DanaisCalendarUITests/$class"
+              again="$again -only-testing:DanaisCalendarUITests/$class"
+            done
+          else
+            first="$flags"
+          fi
+          {
+            echo "UI_TESTS=$flags"
+            echo "IPAD_TESTS=$first"
+            echo "IPAD_TESTS_AGAIN=$again"
+          } >> "$GITHUB_ENV"
           echo "UI tests: $flags"
 
       - name: Build for testing
@@ -153,14 +170,25 @@ jobs:
           TEST_RUNNER_DEVICE_LABEL: ipad13
         run: |
           set -o pipefail
-          xcodebuild test-without-building \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=${{ steps.sims.outputs.ipad }}" \
-            -derivedDataPath "$DERIVED_DATA" \
-            $UI_TESTS \
-            -retry-tests-on-failure -test-iterations 3 \
-            -resultBundlePath build/results/ui-ipad.xcresult \
-            2>&1 | tee build/logs/ui-ipad.log | xcbeautify
+          run_ui_tests() {
+            local name="$1"; shift
+            xcodebuild test-without-building \
+              -project "$PROJECT" -scheme "$SCHEME" \
+              -destination "id=${{ steps.sims.outputs.ipad }}" \
+              -derivedDataPath "$DERIVED_DATA" \
+              "$@" \
+              -retry-tests-on-failure -test-iterations 3 \
+              -resultBundlePath "build/results/$name.xcresult" \
+              2>&1 | tee "build/logs/$name.log" | xcbeautify
+          }
+          status=0
+          run_ui_tests ui-ipad $IPAD_TESTS || status=1
+          if [ -n "$IPAD_TESTS_AGAIN" ]; then
+            xcrun simctl shutdown "${{ steps.sims.outputs.ipad }}" || true
+            bash scripts/ci/boot-simulator.sh "${{ steps.sims.outputs.ipad }}"
+            run_ui_tests ui-ipad-2 $IPAD_TESTS_AGAIN || status=1
+          fi
+          exit $status
 
       # One simulator at a time: app launches are much faster on a less busy runner.
       # The iPhones run even if the iPad tests failed, so every set of screenshots comes out.
