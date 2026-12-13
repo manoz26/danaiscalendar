@@ -7,6 +7,8 @@
 - Απόρρητο: https://manoz26.github.io/danaiscalendar/privacy.html και `privacy-el.html`. Βοήθεια: https://manoz26.github.io/danaiscalendar/ και `el.html` (branch `gh-pages`).
 - Εικόνες: iPad 13" και iPhone 6.3" (1206×2622). Για iPhone η Apple ζητάει πια το μεσαίο μέγεθος· το 6.9" είναι προαιρετικό.
 
+**Η 1.0 (12) εγκρίθηκε και είναι στο App Store:** https://apps.apple.com/gr/app/danais-calendar/id6832780000
+
 **Για την επόμενη έκδοση:** νέο `MARKETING_VERSION` στο `project.yml`, push στο `main`, και μετά στο App Store Connect το + δίπλα στο «iOS App», «What's New» στις δύο γλώσσες, νέο build, υποβολή.
 
 Παρακάτω μένουν τα βήματα όπως γράφτηκαν για την πρώτη υποβολή.

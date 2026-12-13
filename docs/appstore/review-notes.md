@@ -14,7 +14,13 @@ ICLOUD
 If the device is signed in to iCloud, the app's own files sync through its iCloud Documents container. Without iCloud everything is kept on the device and nothing is missing.
 
 PHOTOS
-The wishlist uses the system photo picker, so the app never asks for or gets access to the photo library.
+The wishlist and the food photos use the system photo picker, so the app never asks for or gets access to the photo library.
+
+REMINDERS (NEW IN 1.1)
+Settings (gear) > Reminders. Local notifications only: water, creatine, a snack before a training in the calendar, bedtime. All are off, and permission is asked only when the first one is turned on. The background refresh only updates the snack reminder when the calendar changed. They are simple reminders the person sets; the app gives no health or medical advice and measures nothing.
+
+HABITS (NEW IN 1.1)
+Settings > Habits prints rows of little boxes on the week page, to tick by hand on an iPad.
 
 FACE ID
 Used only for the optional lock (Settings), through the system. It is off until turned on.

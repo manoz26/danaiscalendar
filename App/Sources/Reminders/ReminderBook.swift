@@ -207,6 +207,11 @@ final class ReminderBook {
             events: isOn(.snack) ? upcomingEvents : [], now: AppClock.now, calendar: calendar
         )
         planned = plan
+        // Without the permission the system shows nothing: it gets the plan once it is given.
+        guard access == .allowed else {
+            handedOver = nil
+            return
+        }
         let messages = plan.map(message)
         guard force || messages != handedOver else { return }
         handedOver = messages
@@ -238,6 +243,7 @@ final class ReminderBook {
     func refreshInBackground() async {
         AppLog.info("Background refresh of the reminders")
         scheduleRefresh()
+        access = await center.access()
         calendarBook.reload()
         replan()
         await work?.value

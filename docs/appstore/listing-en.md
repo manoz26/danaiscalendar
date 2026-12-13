@@ -37,6 +37,11 @@ ON YOUR IPHONE TOO
 • Today at a glance: events, birthdays, to-dos and things to buy
 • Type a to-do or something to buy, and it is waiting on your iPad's page
 
+FOR EVERY DAY, IF YOU LIKE
+• Habits with little boxes on the week page, ticked with the Pencil
+• A place for photos of what you eat, day by day
+• Quiet reminders for water, creatine, a snack before training and bedtime. They are all off until you turn them on
+
 MADE TO BE YOURS
 • Arrange the month page your way
 • White or dark paper, weeks that start on Monday or Sunday
@@ -48,6 +53,13 @@ PRIVATE
 No account, no ads, no purchases, no tracking. Your pages stay on your device and, if you use iCloud, in your own iCloud. We never see them.
 
 Writing by hand needs an iPad. The iPhone shows your pages and lets you type.
+
+## What's New, 1.1 (4000)
+• Habits: little boxes on the week page, to tick with the Pencil. Choose your own.
+• Food: a place for photos of what you eat, day by day.
+• Reminders: water with an "I drank" button, creatine, a snack before training (from your calendar), and a bedtime that comes a little earlier every few days.
+
+Everything is off until you turn it on in Settings, under Every day.
 
 ## Keywords (100 bytes)
 planner,handwriting,diary,journal,agenda,weekly,monthly,notes,sketch,to do,birthday,organizer,pencil
