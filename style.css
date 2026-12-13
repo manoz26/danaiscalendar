@@ -1,0 +1,16 @@
+
+@font-face{font-family:Inter;src:url(Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:400 17px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+header{display:flex;justify-content:space-between;gap:24px;padding:28px 6vw;font-size:15px}
+header a{text-decoration:none}header nav{display:flex;gap:26px}header nav a{color:#666}header nav a[aria-current]{color:#111}
+header b{font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:13vh 6vw 16vh}
+h1{font-weight:500;font-size:clamp(40px,7vw,88px);line-height:1.04;letter-spacing:-.035em;margin:0 0 28px;max-width:13ch;text-wrap:balance}
+.lead{font-size:clamp(19px,2vw,24px);line-height:1.5;color:#444;max-width:34em;margin:0 0 11vh}
+section{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:12px 5vw;margin:0 0 56px}
+h2{font-weight:600;font-size:17px;line-height:1.65;margin:0}section p{margin:0 0 14px;max-width:38em}
+footer{padding:0 6vw 40px;color:#666;font-size:14px}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding-top:8vh}header{flex-wrap:wrap}}
