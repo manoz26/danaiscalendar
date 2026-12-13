@@ -4,7 +4,7 @@ import XCTest
 /// notes of the week page, and the photos of what she eats.
 ///
 /// The reminders' screen is checked with a made-up notification center in memory
-/// (`-DCFakeNotifications`); `testRealWaterReminder` waits for a real one.
+/// (`-DCFakeNotifications`); `NotificationTests` waits for a real one.
 final class DailyTests: XCTestCase {
     private static let today = ["-DCToday", "2029-03-21"]
 
@@ -98,59 +98,6 @@ final class DailyTests: XCTestCase {
         turn(snack, "1")
         settle()
         save(app, "el-portrait-reminders-refused")
-    }
-
-    /// A real notification of the system: the question, the reminder on the home screen two
-    /// minutes later, and its button "I drank", which counts a glass.
-    @MainActor
-    func testRealWaterReminder() throws {
-        continueAfterFailure = false
-        XCUIDevice.shared.orientation = .portrait
-        let app = launch(language: "en", region: "US", extraArguments: ["-DCWaterSoon", "YES"])
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        XCTAssertTrue(element(app, "page.title").waitForExistence(timeout: 20))
-        openSettings(app)
-        let row = app.buttons["settings.reminders"]
-        XCTAssertTrue(revealInSettings(app, row))
-        row.tap()
-        let water = app.switches["reminders.water"]
-        XCTAssertTrue(water.waitForExistence(timeout: 10))
-        turn(water, "1")
-        let allow = springboard.buttons["Allow"]
-        if allow.waitForExistence(timeout: 10) {
-            allow.tap()
-        }
-        XCTAssertTrue(wait(element(app, "debug.reminders"), label: "allowed: water 1, creatine 0, snack 0, sleep 0"), element(app, "debug.reminders").label)
-        XCTAssertTrue(app.staticTexts["Glasses today: 0"].waitForExistence(timeout: 10))
-        settle(2)
-
-        XCUIDevice.shared.press(.home)
-        let banner = springboard.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", "Time for water")).firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 170), "The water reminder did not come")
-        // The banner stays for about five seconds: hold it down at once.
-        let drank = springboard.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@", "I drank")).firstMatch
-        if banner.exists {
-            banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
-        }
-        if !drank.waitForExistence(timeout: 5) {
-            // It is gone: from the Notification Center, where it stays.
-            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002))
-                .press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)))
-            settle(1.5)
-            save(app, "en-portrait-notification-water")
-            XCTAssertTrue(banner.waitForExistence(timeout: 10), springboard.debugDescription)
-            banner.press(forDuration: 1.5)
-        }
-        XCTAssertTrue(drank.waitForExistence(timeout: 10), "No button under the reminder\n\(springboard.debugDescription)")
-        settle()
-        save(app, "en-portrait-notification-water-button")
-        drank.tap()
-        settle(3)
-        app.activate()
-        XCTAssertTrue(app.staticTexts["Glasses today: 1"].waitForExistence(timeout: 15), "The glass was not counted")
-        save(app, "en-portrait-reminders-glass")
     }
 
     // MARK: - Habits

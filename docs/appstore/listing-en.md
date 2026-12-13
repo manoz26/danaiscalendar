@@ -59,7 +59,7 @@ Writing by hand needs an iPad. The iPhone shows your pages and lets you type.
 • Food: a place for photos of what you eat, day by day.
 • Reminders: water with an "I drank" button, creatine, a snack before training (from your calendar), and a bedtime that comes a little earlier every few days.
 
-Everything is off until you turn it on in Settings, under Every day.
+The habits and the reminders are off until you turn them on in Settings, under Every day.
 
 ## Keywords (100 bytes)
 planner,handwriting,diary,journal,agenda,weekly,monthly,notes,sketch,to do,birthday,organizer,pencil
