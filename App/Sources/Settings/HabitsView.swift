@@ -84,7 +84,11 @@ struct HabitsSettingsView: View {
                 button(Text("Add a habit"), identifier: "habits.add") {
                     let row = Row(name: "")
                     rows.append(row)
-                    typing = row.id
+                    Task {
+                        // Once the new field is on screen.
+                        try? await Task.sleep(for: .milliseconds(80))
+                        typing = row.id
+                    }
                 }
             }
             if settings.settings.habits.names != nil {

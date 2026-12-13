@@ -7021,24 +7021,6 @@
         }
       }
     },
-    "It comes 15 minutes earlier every 3 days. Goal: %@, %@." : {
-      "comment" : "Reminders → Sleep: e.g. 'Goal: 1:00, Wednesday 6 January.'",
-      "extractionState" : "manual",
-      "localizations" : {
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Έρχεται 15 λεπτά νωρίτερα κάθε 3 μέρες. Στόχος: %@, %@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It comes 15 minutes earlier every 3 days. Goal: %@, %@."
-          }
-        }
-      }
-    },
     "Every evening at %@." : {
       "comment" : "Reminders → Sleep: the bedtime she wanted is reached, e.g. 'Every evening at 1:00.'",
       "extractionState" : "manual",
@@ -7323,6 +7305,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Put the screen away and rest. Good night."
+          }
+        }
+      }
+    },
+    "It comes 15 minutes earlier every 3 days. Days until %@: %lld." : {
+      "comment" : "Reminders → Sleep: e.g. 'Days until 1:00: 24.'",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έρχεται 15 λεπτά νωρίτερα κάθε 3 μέρες. Μέρες μέχρι τον στόχο (%@): %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It comes 15 minutes earlier every 3 days. Days until %@: %lld."
           }
         }
       }

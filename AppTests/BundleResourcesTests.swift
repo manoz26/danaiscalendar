@@ -2,6 +2,7 @@ import CoreText
 import Foundation
 import Testing
 import UIKit
+@testable import DanaisCalendar
 
 /// Runs inside the app, so `Bundle.main` is the real app bundle.
 @Suite("App bundle resources")
@@ -52,6 +53,12 @@ struct BundleResourcesTests {
         ("Birthdays", "Γενέθλια"),
         ("%@'s birthday", "%@ — γενέθλια"),
         ("Wishlist", "Λίστα επιθυμιών"),
+        ("Food", "Φαγητό"),
+        ("Habits", "Συνήθειες"),
+        ("No sauce", "Χωρίς σως"),
+        ("Reminders", "Υπενθυμίσεις"),
+        ("I drank", "Ήπια"),
+        ("Time for water", "Ώρα για νερό"),
     ])
     func plannerTextsAreInGreek(key: String, greekText: String) throws {
         let greekPath = try #require(Bundle.main.path(forResource: "el", ofType: "lproj"))
@@ -67,6 +74,9 @@ struct BundleResourcesTests {
         // The wishlist uses the system's photo picker, which needs no access to the library.
         #expect(info["NSPhotoLibraryUsageDescription"] == nil)
         #expect(info["NSPhotoLibraryAddUsageDescription"] == nil)
+        // The background refresh of the snack reminder.
+        #expect(info["UIBackgroundModes"] as? [String] == ["fetch"])
+        #expect(info["BGTaskSchedulerPermittedIdentifiers"] as? [String] == [ReminderBook.refreshTask])
     }
 
     @Test func buildInfoForDiagnostics() {

@@ -160,6 +160,14 @@ struct SettingsView: View {
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("debug.lastBackup")
         }
+        .overlay(alignment: .bottomTrailing) {
+            // As in `ReminderUpdates`, which is under this sheet.
+            Text(verbatim: reminders.debugSummary)
+                .font(.system(size: 2))
+                .foregroundStyle(.clear)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("debug.reminders")
+        }
         #endif
     }
 

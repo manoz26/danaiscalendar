@@ -123,6 +123,24 @@ struct RemindersTests {
         #expect(SleepPlan(now: DayTime(0), goal: DayTime(1)).bedtime(evening: 0) == DayTime(1))
     }
 
+    @Test func tonightIsTheNextBedtime() {
+        let sleep = ReminderSettings().sleep
+        let start = day(2026, 12, 14)
+        func evening(_ date: Date) -> PlannerDate { sleep.nextEvening(after: date, start: start, calendar: athens) }
+        #expect(evening(at(2026, 12, 14, 20)) == start)
+        #expect(evening(at(2026, 12, 15, 2, 59)) == start)
+        // Its 3:00 has come: the next one, also in the morning.
+        #expect(evening(at(2026, 12, 15, 3)) == day(2026, 12, 15))
+        #expect(evening(at(2026, 12, 15, 10)) == day(2026, 12, 15))
+        #expect(evening(at(2026, 12, 15, 18)) == day(2026, 12, 15))
+        // Turned on in the morning: from this evening on.
+        #expect(sleep.nextEvening(after: at(2026, 12, 14, 9, 41), start: nil, calendar: athens) == start)
+        // Before midnight.
+        let early = SleepPlan(now: DayTime(23, 30), goal: DayTime(23, 30))
+        #expect(early.nextEvening(after: at(2026, 12, 14, 23), start: nil, calendar: athens) == start)
+        #expect(early.nextEvening(after: at(2026, 12, 14, 23, 45), start: nil, calendar: athens) == day(2026, 12, 15))
+    }
+
     @Test func eachEveningHasItsOwnReminderUntilTheGoal() {
         let start = day(2026, 12, 14)
         let settings = ReminderSettings(on: [.sleep], sleepStart: start)

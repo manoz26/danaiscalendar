@@ -584,6 +584,10 @@ enum LaunchOptions {
     /// or refused. With `-DCSampleEvents` there is also a kick boxing training.
     static var fakeNotifications: String? { value(after: "-DCFakeNotifications")?.lowercased() }
 
+    /// `-DCWaterSoon YES`: the only water reminder is two minutes after the launch, so that
+    /// a test can wait for the real notification (`ReminderBook`).
+    static var waterSoon: Bool { ProcessInfo.processInfo.arguments.contains("-DCWaterSoon") }
+
     /// `-DCSampleEvents YES`: made-up calendars and events (March 2029) instead of the device's,
     /// with access; `-DCSampleEvents ask`: the same, after "Connect Apple Calendar" (no system dialog).
     static var sampleEvents: String? {

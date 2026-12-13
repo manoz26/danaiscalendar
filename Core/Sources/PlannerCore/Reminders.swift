@@ -158,6 +158,16 @@ public struct SleepPlan: Sendable, Equatable {
         return calendar.component(.hour, from: date) < 12 ? day.adding(days: -1) : day
     }
 
+    /// The evening whose bedtime comes next ("tonight"): at 2 in the morning still the one
+    /// before, if its 3:00 has not passed. `start` is the evening the plan counts from.
+    public func nextEvening(after date: Date, start: PlannerDate?, calendar: Calendar) -> PlannerDate {
+        let evening = Self.evening(of: date, calendar: calendar)
+        let bedtime = self.bedtime(evening: start.map { evening.daysSince1970 - $0.daysSince1970 } ?? 0)
+        let clock = calendar.dateComponents([.hour, .minute], from: date)
+        let now = (PlannerDate(date: date, calendar: calendar), DayTime(clock.hour ?? 0, clock.minute ?? 0))
+        return (Self.day(of: bedtime, evening: evening), bedtime) > now ? evening : evening.adding(days: 1)
+    }
+
     /// The day on which an evening's bedtime falls: 23:30 the same day, 1:00 the next one.
     public static func day(of bedtime: DayTime, evening: PlannerDate) -> PlannerDate {
         bedtime.hour < 12 ? evening.adding(days: 1) : evening
@@ -270,21 +280,18 @@ public enum ReminderPlan {
 
     static func evenings(_ settings: ReminderSettings, now: Date, calendar: Calendar) -> [PlannedReminder] {
         let sleep = settings.sleep
-        let tonight = SleepPlan.evening(of: now, calendar: calendar)
+        let tonight = sleep.nextEvening(after: now, start: settings.sleepStart, calendar: calendar)
         let first = settings.sleepStart ?? tonight
         let done = tonight.daysSince1970 - first.daysSince1970
         guard done < sleep.eveningsToGoal else {
             return [PlannedReminder(id: "sleep", kind: .sleep, when: .daily(sleep.goal))]
         }
-        let today = PlannerDate(date: now, calendar: calendar)
-        let clock = calendar.dateComponents([.hour, .minute], from: now)
-        let time = DayTime(clock.hour ?? 0, clock.minute ?? 0)
-        return (0..<maxEvenings).compactMap { offset -> PlannedReminder? in
+        return (0..<maxEvenings).map { offset in
             let evening = tonight.adding(days: offset)
             let bedtime = sleep.bedtime(evening: done + offset)
-            let day = SleepPlan.day(of: bedtime, evening: evening)
-            guard (day, bedtime) > (today, time) else { return nil }
-            return PlannedReminder(id: "sleep-\(evening)", kind: .sleep, when: .once(day, bedtime))
+            return PlannedReminder(
+                id: "sleep-\(evening)", kind: .sleep, when: .once(SleepPlan.day(of: bedtime, evening: evening), bedtime)
+            )
         }
     }
 }

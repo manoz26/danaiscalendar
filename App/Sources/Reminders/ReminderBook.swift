@@ -49,6 +49,13 @@ final class ReminderBook {
         let defaults = UserDefaults.standard
         settings = Self.read(ReminderSettings.self, ReminderDefaults.settings, from: defaults) ?? ReminderSettings()
         water = Self.read(WaterLog.self, ReminderDefaults.water, from: defaults) ?? WaterLog()
+        #if DEBUG
+        if LaunchOptions.waterSoon {
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: Date())
+            settings.waterFrom = DayTime(parts.hour ?? 0, (parts.minute ?? 0) + 2)
+            settings.waterUntil = settings.waterFrom
+        }
+        #endif
         let responder = ReminderResponder { [weak self] in
             self?.drank()
         }
@@ -81,7 +88,7 @@ final class ReminderBook {
             if on {
                 settings.on.insert(kind)
                 if kind == .sleep {
-                    settings.sleepStart = tonight
+                    settings.sleepStart = firstEvening(of: settings)
                 }
             } else {
                 settings.on.remove(kind)
@@ -101,7 +108,7 @@ final class ReminderBook {
         var new = settings
         edit(&new)
         if new.sleepNow != settings.sleepNow || new.sleepGoal != settings.sleepGoal {
-            new.sleepStart = tonight
+            new.sleepStart = firstEvening(of: new)
         }
         guard new != settings else { return }
         settings = new
@@ -131,13 +138,13 @@ final class ReminderBook {
         return TrainingWords.trainings(in: upcomingEvents, words: TrainingWords.split(words)).first { $0.start > now }
     }
 
-    /// Tonight's bedtime, and the day she gets to the goal (`nil`: she is there).
-    var bedtime: (tonight: DayTime, goalDay: PlannerDate?) {
+    /// Tonight's bedtime, and in how many days she gets to the goal (0: she is there).
+    var bedtime: (tonight: DayTime, daysLeft: Int) {
         let sleep = settings.sleep
-        let start = settings.sleepStart ?? tonight
-        let evening = tonight.daysSince1970 - start.daysSince1970
-        let left = sleep.eveningsToGoal - evening
-        return (sleep.bedtime(evening: evening), left > 0 ? tonight.adding(days: left) : nil)
+        let start = settings.sleepStart
+        let tonight = sleep.nextEvening(after: AppClock.now, start: start, calendar: calendar)
+        let evening = tonight.daysSince1970 - (start ?? tonight).daysSince1970
+        return (sleep.bedtime(evening: evening), max(0, sleep.eveningsToGoal - evening))
     }
 
     var glassesToday: Int {
@@ -162,7 +169,10 @@ final class ReminderBook {
 
     private var calendar: Calendar { PlannerLocale.calendar(locale: AppLocale.current) }
 
-    private var tonight: PlannerDate { SleepPlan.evening(of: AppClock.now, calendar: calendar) }
+    /// The evening new bedtimes count from: tonight.
+    private func firstEvening(of settings: ReminderSettings) -> PlannerDate {
+        settings.sleep.nextEvening(after: AppClock.now, start: nil, calendar: calendar)
+    }
 
     private var upcomingEvents: [CalendarEvent] {
         let today = PlannerDate(date: AppClock.now, calendar: calendar)

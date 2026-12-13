@@ -202,9 +202,9 @@ struct RemindersView: View {
             return Text("An evening reminder that comes 15 minutes earlier every 3 days, from the time you go to bed now to the one you'd like.")
         }
         let goal = clock(book.settings.sleepGoal)
-        if let day = book.bedtime.goalDay {
-            let date = dayName(of: day.midnight(in: gregorian).addingTimeInterval(12 * 3600))
-            return Text("It comes 15 minutes earlier every 3 days. Goal: \(goal), \(date).", comment: "Reminders → Sleep: e.g. 'Goal: 1:00, Wednesday 6 January.'")
+        let left = book.bedtime.daysLeft
+        if left > 0 {
+            return Text("It comes 15 minutes earlier every 3 days. Days until \(goal): \(left).", comment: "Reminders → Sleep: e.g. 'Days until 1:00: 24.'")
         }
         return Text("Every evening at \(goal).", comment: "Reminders → Sleep: the bedtime she wanted is reached, e.g. 'Every evening at 1:00.'")
     }
