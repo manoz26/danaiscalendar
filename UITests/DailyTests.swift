@@ -52,8 +52,6 @@ final class DailyTests: XCTestCase {
             XCTAssertTrue(wait(element(app, "debug.reminders"), label: "allowed: \(expected)"), element(app, "debug.reminders").label)
         }
         settle()
-        for _ in 0..<3 { app.collectionViews.firstMatch.swipeDown() }
-        settle()
         save(app, "\(language)-portrait-reminders-on")
         let next = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", training)).firstMatch
         scroll(app, to: next)
@@ -62,7 +60,7 @@ final class DailyTests: XCTestCase {
         let tonight = element(app, "reminders.sleep.tonight")
         scroll(app, to: tonight)
         XCTAssertTrue(tonight.label.contains("3"), tonight.label)
-        app.collectionViews.firstMatch.swipeUp()
+        app.swipeUp()
         settle()
         save(app, "\(language)-portrait-reminders-on-sleep")
 
@@ -130,10 +128,22 @@ final class DailyTests: XCTestCase {
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Time for water")).firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 170), "The water reminder did not come")
-        save(app, "en-portrait-notification-water")
-        banner.press(forDuration: 1.5)
-        let drank = springboard.buttons["I drank"]
-        XCTAssertTrue(drank.waitForExistence(timeout: 10), "No button under the reminder")
+        // The banner stays for about five seconds: hold it down at once.
+        let drank = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "I drank")).firstMatch
+        if banner.exists {
+            banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+        }
+        if !drank.waitForExistence(timeout: 5) {
+            // It is gone: from the Notification Center, where it stays.
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002))
+                .press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)))
+            settle(1.5)
+            save(app, "en-portrait-notification-water")
+            XCTAssertTrue(banner.waitForExistence(timeout: 10), springboard.debugDescription)
+            banner.press(forDuration: 1.5)
+        }
+        XCTAssertTrue(drank.waitForExistence(timeout: 10), "No button under the reminder\n\(springboard.debugDescription)")
         settle()
         save(app, "en-portrait-notification-water-button")
         drank.tap()
@@ -217,17 +227,16 @@ final class DailyTests: XCTestCase {
     }
 
     @MainActor
-    func testHabitsEnglishLandscape() throws {
-        guard isPad else { throw XCTSkip("The iPhone shows the same page.") }
+    func testHabitsEnglish() throws {
         continueAfterFailure = false
-        XCUIDevice.shared.orientation = .landscapeLeft
+        XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
         let app = launch(language: "en", region: "US", extraArguments: Self.today + [
             "-DCOpenPage", "week:2029-03-19", "-DCSampleHabits", "YES",
         ])
-        waitForOrientation(app, landscape: true)
+        waitForOrientation(app, landscape: isPad)
         waitForPage(app, "week:2029-03-19")
         XCTAssertTrue(element(app, "habit.4").exists)
-        save(app, "en-landscape-week-habits")
+        save(app, isPad ? "en-landscape-week-habits" : "en-portrait-phone-week-habits")
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -305,6 +314,8 @@ final class DailyTests: XCTestCase {
         if isPad {
             tapBarButton(app, "settings.button", label: "Settings")
         } else {
+            // The gear of the lists; on the month page it is inside the … menu.
+            tap(app, "phone.tab.lists")
             tap(app, "settings.button")
         }
     }
@@ -319,9 +330,8 @@ final class DailyTests: XCTestCase {
     /// Swipes the list up, then down, until the target can be tapped.
     @MainActor
     private func scroll(_ app: XCUIApplication, to target: XCUIElement) {
-        let list = app.collectionViews.firstMatch
         for attempt in 0..<12 where !(target.exists && target.isHittable) {
-            if attempt < 6 { list.swipeUp() } else { list.swipeDown() }
+            if attempt < 6 { app.swipeUp() } else { app.swipeDown() }
             settle(0.4)
         }
         XCTAssertTrue(target.exists && target.isHittable, "Not found after scrolling: \(target)")
