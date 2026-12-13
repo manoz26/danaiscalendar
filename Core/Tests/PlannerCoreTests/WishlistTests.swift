@@ -193,4 +193,68 @@ struct WishlistTests {
         let c = WishlistPhoto(created: Date(timeIntervalSince1970: 200), width: 1, height: 1)
         #expect(WishlistPhoto.newestFirst([a, b, c]).map(\.id) == [b.id, c.id, a.id])
     }
+
+    // MARK: - What she ate
+
+    private static let athens: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Athens")!
+        return calendar
+    }()
+
+    private func moment(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        Self.athens.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    @Test func foodIsGroupedByDay() {
+        func photo(_ taken: Date, day: PlannerDate? = nil) -> WishlistPhoto {
+            WishlistPhoto(created: taken, width: 1, height: 1, day: day)
+        }
+        let thirteenth = PlannerDate(year: 2026, month: 12, day: 13)
+        let breakfast = photo(moment(13, 11), day: thirteenth)
+        let dinner = photo(moment(13, 21, 30), day: thirteenth)
+        // Added without a day: the one it was added on, here in Athens.
+        let late = photo(moment(12, 0, 30))
+        // Its day stays, whatever the clock says (e.g. after a trip).
+        let abroad = photo(moment(14, 1), day: thirteenth)
+        let days = FoodDay.days(of: [dinner, abroad, late, breakfast], calendar: Self.athens)
+        #expect(days.map(\.date) == [thirteenth, PlannerDate(year: 2026, month: 12, day: 12)])
+        #expect(days.first?.photos.map(\.id) == [breakfast.id, dinner.id, abroad.id])
+        #expect(FoodDay.days(of: [], calendar: Self.athens).isEmpty)
+    }
+
+    @Test func theCameraSaysWhenAPhotoWasTaken() throws {
+        let now = moment(13, 22)
+        func date(_ text: String) -> Date? {
+            WishlistImages.takenDate(text, calendar: Self.athens, now: now)
+        }
+        #expect(date("2026:12:12 14:05:09") == moment(12, 14, 5).addingTimeInterval(9))
+        // Cameras with the wrong date, and notes that are not dates.
+        #expect(date("2026:12:14 09:00:00") == nil)
+        #expect(date("1980:01:01 00:00:00") == nil)
+        #expect(date("2026:13:40 09:00:00") == nil)
+        #expect(date("0000:00:00 00:00:00") == nil)
+        #expect(date("2026:12:12 24:61:00") == nil)
+        #expect(date("") == nil)
+
+        // From a real file; the copy the app keeps does not say it.
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data as CFMutableData, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, try Self.picture(width: 40, height: 30), [
+            kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: "2026:12:12 14:05:00"],
+        ] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        #expect(WishlistImages.taken(data as Data, calendar: Self.athens, now: now) == moment(12, 14, 5))
+        let copy = try WishlistImages.prepare(data as Data)
+        #expect(WishlistImages.taken(copy.data, calendar: Self.athens, now: now) == nil)
+        #expect(WishlistImages.taken(Data("no photo".utf8), calendar: Self.athens, now: now) == nil)
+    }
+
+    @Test func theDayIsKeptInTheListAndOldListsHaveNone() throws {
+        let photo = WishlistPhoto(width: 10, height: 10, day: PlannerDate(year: 2026, month: 12, day: 13))
+        let data = try JSONFileStore<WishlistFile>.encode(WishlistFile(photos: [photo]))
+        #expect(try JSONFileStore<WishlistFile>.decode(data).photos.first?.day == photo.day)
+        let plain = try JSONFileStore<WishlistFile>.encode(WishlistFile(photos: [WishlistPhoto(width: 10, height: 10)]))
+        #expect(!String(decoding: plain, as: UTF8.self).contains("day"))
+    }
 }

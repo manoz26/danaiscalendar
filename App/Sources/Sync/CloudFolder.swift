@@ -2,7 +2,7 @@ import Foundation
 import PlannerCore
 
 /// The app's folder in its iCloud container (`<container>/Planner`), with the same paths
-/// as on the device (`Pages/…`, `Lists/…`, `Wishlist/…`). iCloud Documents, so no CloudKit
+/// as on the device (`Pages/…`, `Lists/…`, `Wishlist/…`, `Food/…`). iCloud Documents, so no CloudKit
 /// schema and no server of ours.
 ///
 /// Every read and write is coordinated with iCloud (`NSFileCoordinator`), on a queue of its

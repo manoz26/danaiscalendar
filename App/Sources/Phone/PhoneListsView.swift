@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The lists of the iPhone's Lists tab.
 enum PhoneList: String, CaseIterable, Identifiable {
-    case toBuy, toDo, birthdays, wishlist
+    case toBuy, toDo, food, birthdays, wishlist
 
     var id: String { rawValue }
 
@@ -11,19 +11,22 @@ enum PhoneList: String, CaseIterable, Identifiable {
         switch self {
         case .toBuy: PlannerPageContent.toBuyTitle
         case .toDo: String(localized: "To do", comment: "iPhone, Lists tab: the typed to-dos of a month.")
+        case .food: PhotoAlbum.food.title
         case .birthdays: String(localized: "Birthdays")
-        case .wishlist: PlannerTopBar.wishlistTitle
+        case .wishlist: PhotoAlbum.wishlist.title
         }
     }
 }
 
-/// The iPhone's Lists tab: things to buy, the month's to-dos, birthdays and the wishlist.
+/// The iPhone's Lists tab: things to buy, the month's to-dos, the photos of what she eats,
+/// birthdays and the wishlist.
 /// To Buy is made for one hand in the shop: big rows, a tap anywhere ticks, and what is
 /// ticked falls to the bottom.
 struct PhoneListsView: View {
     let lists: ListBook
     let birthdays: BirthdayBook
     let wishlist: WishlistBook
+    let food: WishlistBook
     let ink: InkController
     let today: PlannerDate
     /// Opens the handwritten To Buy page (written on the iPad), to look at.
@@ -65,6 +68,10 @@ struct PhoneListsView: View {
                 BirthdaysView(book: birthdays, embedded: true)
             case .wishlist:
                 WishlistView(book: wishlist, embedded: true)
+                    .id(PhotoAlbum.wishlist)
+            case .food:
+                WishlistView(book: food, embedded: true)
+                    .id(PhotoAlbum.food)
             }
         }
         .background(Paper.fill)

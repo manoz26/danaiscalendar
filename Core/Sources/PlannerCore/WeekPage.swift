@@ -107,6 +107,11 @@ public struct WeekPageLayout: Sendable {
         days.first { $0.date == date }
     }
 
+    /// Where so many habits go: the last lines of the notes (`nil`: none, or too many).
+    public func habitGrid(count: Int) -> HabitGrid? {
+        HabitGrid(count: count, notes: notes)
+    }
+
     /// Every named area of the page.
     public var regions: [PageRegion] {
         var regions = [PageRegion(.title, title)]
@@ -123,10 +128,13 @@ public struct WeekPageLabels: Sendable, Equatable {
     public var week: String
     /// The eighth box.
     public var notes: String
+    /// The habits under the notes.
+    public var habits: String
 
-    public init(week: String, notes: String) {
+    public init(week: String, notes: String, habits: String = "Habits") {
         self.week = week
         self.notes = notes
+        self.habits = habits
     }
 
     public static let english = WeekPageLabels(week: "Week", notes: "Notes")
@@ -138,7 +146,8 @@ public enum WeekPageTemplate {
     /// `journalDays` get a small dot after their name, days in `birthdayDays` a small gift
     /// at the right end of their header. A finger on a day's header opens its journal page
     /// (control `day-page:<day>`). `events` (of the Apple Calendar) are printed on the top
-    /// lines of their days, with their start and end in `eventClock`'s times.
+    /// lines of their days, with their start and end in `eventClock`'s times. `habits` (see
+    /// `HabitSettings`) get a grid of boxes to tick, on the last lines of the notes.
     public static func make(
         week: PlannerWeek,
         locale: Locale,
@@ -148,7 +157,8 @@ public enum WeekPageTemplate {
         journalDays: Set<PlannerDate> = [],
         birthdayDays: Set<PlannerDate> = [],
         events: [CalendarEvent] = [],
-        eventClock: EventClock = .standard
+        eventClock: EventClock = .standard,
+        habits: [String] = []
     ) -> PageTemplate {
         let layout = WeekPageLayout(week: week)
         let caps = { (text: String) in PlannerText.uppercased(text, locale: locale) }
@@ -199,7 +209,16 @@ public enum WeekPageTemplate {
         )))
         shapes += lines(of: layout.notes)
 
-        return PageTemplate(shapes: shapes, regions: layout.regions, controls: controls)
+        var regions = layout.regions
+        if let grid = layout.habitGrid(count: habits.count) {
+            shapes += HabitPrinter.shapes(
+                grid, habits: habits, label: caps(labels.habits),
+                dayNames: CalendarNames.shortWeekdays(week.days.map(\.weekday), locale: locale),
+                todayColumn: today.flatMap { week.days.firstIndex(of: $0) }
+            )
+            regions.append(PageRegion(.section(.habits), grid.frame))
+        }
+        return PageTemplate(shapes: shapes, regions: regions, controls: controls)
     }
 
     /// The day's number (white on a black circle for today) and its name, in the month

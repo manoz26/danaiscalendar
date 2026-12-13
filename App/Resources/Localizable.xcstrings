@@ -6300,6 +6300,1032 @@
           }
         }
       }
+    },
+    "Food" : {
+      "comment" : "The photos of what she eats, day by day: top bar button, iPhone list and title of the screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φαγητό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "comment" : "Food: the photos of yesterday, under this title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χθες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        }
+      }
+    },
+    "Add photos of what you eat. Each one goes to its day." : {
+      "comment" : "The food's screen when it is empty, under the big +.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάλε φωτογραφίες από αυτά που τρως. Η καθεμία μπαίνει στη μέρα της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photos of what you eat. Each one goes to its day."
+          }
+        }
+      }
+    },
+    "Habits" : {
+      "comment" : "Label of the small boxes to tick under the notes of the week page (printed in capitals), and the title of their settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνήθειες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits"
+          }
+        }
+      }
+    },
+    "Water" : {
+      "comment" : "A habit on the week page (she drank enough water), and the water section in Settings → Reminders.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νερό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
+          }
+        }
+      }
+    },
+    "Breakfast" : {
+      "comment" : "A habit on the week page: she had breakfast.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρωινό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakfast"
+          }
+        }
+      }
+    },
+    "No sauce" : {
+      "comment" : "A habit on the week page: she ate without sauce.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χωρίς σως"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sauce"
+          }
+        }
+      }
+    },
+    "Sleep" : {
+      "comment" : "A habit on the week page (she slept on time), and the bedtime section in Settings → Reminders.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ύπνος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep"
+          }
+        }
+      }
+    },
+    "Habits on the week page" : {
+      "comment" : "Settings → Habits: the switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνήθειες στη σελίδα της εβδομάδας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits on the week page"
+          }
+        }
+      }
+    },
+    "A small box for every day, at the bottom of the week's notes. Tick it with your Pencil." : {
+      "comment" : "Settings → Habits: what they are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα κουτάκι για κάθε μέρα, κάτω κάτω στις σημειώσεις της εβδομάδας. Το τσεκάρεις με το Pencil."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small box for every day, at the bottom of the week's notes. Tick it with your Pencil."
+          }
+        }
+      }
+    },
+    "Name of the habit" : {
+      "comment" : "Settings → Habits: the empty field of a habit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όνομα συνήθειας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the habit"
+          }
+        }
+      }
+    },
+    "Add a habit" : {
+      "comment" : "Settings → Habits: adds an empty field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθήκη συνήθειας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a habit"
+          }
+        }
+      }
+    },
+    "Back to the first four" : {
+      "comment" : "Settings → Habits: brings back the app's own four habits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επαναφορά στις αρχικές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the first four"
+          }
+        }
+      }
+    },
+    "Up to 6. If you change the order, what you have already ticked stays on its line." : {
+      "comment" : "Settings → Habits: note under the names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μέχρι 6. Αν αλλάξεις τη σειρά, όσα έχεις ήδη τσεκάρει μένουν στη γραμμή τους."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 6. If you change the order, what you have already ticked stays on its line."
+          }
+        }
+      }
+    },
+    "Preview of the week page" : {
+      "comment" : "VoiceOver: Settings → Habits, a small picture of this week's page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προεπισκόπηση της σελίδας της εβδομάδας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview of the week page"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "comment" : "Settings: row and title of the reminders' screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υπενθυμίσεις"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        }
+      }
+    },
+    "On" : {
+      "comment" : "Settings: the reminders, or the habits, are on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
+    "Water, creatine, a snack before training and sleep; and small boxes to tick on the week page." : {
+      "comment" : "Settings: note under the reminders and the habits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νερό, κρεατίνη, σνακ πριν την προπόνηση και ύπνος. Και κουτάκια για τσεκάρισμα στη σελίδα της εβδομάδας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water, creatine, a snack before training and sleep; and small boxes to tick on the week page."
+          }
+        }
+      }
+    },
+    "Remind me" : {
+      "comment" : "Settings → Reminders: the switch of each reminder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υπενθύμιση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me"
+          }
+        }
+      }
+    },
+    "Creatine" : {
+      "comment" : "The creatine reminder: section in Settings → Reminders and title of the notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρεατίνη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatine"
+          }
+        }
+      }
+    },
+    "Snack before training" : {
+      "comment" : "Settings → Reminders: section of the reminder before a training.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σνακ πριν την προπόνηση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snack before training"
+          }
+        }
+      }
+    },
+    "From" : {
+      "comment" : "Reminders → Water: the first reminder of the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        }
+      }
+    },
+    "Until" : {
+      "comment" : "Reminders → Water: the last reminder of the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μέχρι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until"
+          }
+        }
+      }
+    },
+    "Every" : {
+      "comment" : "Reminders → Water: every how long, e.g. 'Every 2 hours'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every"
+          }
+        }
+      }
+    },
+    "Glasses today: %lld" : {
+      "comment" : "Reminders → Water: how many times she tapped 'I drank' today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ποτήρια σήμερα: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasses today: %lld"
+          }
+        }
+      }
+    },
+    "Reminders a day: %lld. Hold one down and tap “I drank” to count a glass." : {
+      "comment" : "Reminders → Water: how many reminders a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υπενθυμίσεις τη μέρα: %lld. Κράτα μία πατημένη και πάτα «Ήπια» για να μετρήσει το ποτήρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders a day: %lld. Hold one down and tap “I drank” to count a glass."
+          }
+        }
+      }
+    },
+    "A reminder every 2 hours while you are awake, with a button “I drank”." : {
+      "comment" : "Reminders → Water: what it does, while it is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μία υπενθύμιση κάθε 2 ώρες όσο είσαι ξύπνια, με κουμπί «Ήπια»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder every 2 hours while you are awake, with a button “I drank”."
+          }
+        }
+      }
+    },
+    "Every day at" : {
+      "comment" : "Reminders → Creatine: the time of the reminder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε μέρα στις"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day at"
+          }
+        }
+      }
+    },
+    "One reminder a day, always at the same time." : {
+      "comment" : "Reminders → Creatine: what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μία υπενθύμιση τη μέρα, πάντα την ίδια ώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One reminder a day, always at the same time."
+          }
+        }
+      }
+    },
+    "How long before" : {
+      "comment" : "Reminders → Snack: how long before the training.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πόσο πριν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long before"
+          }
+        }
+      }
+    },
+    "Words in the training's title" : {
+      "comment" : "Reminders → Snack: the field with the words that tell a training from other events.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λέξεις στον τίτλο της προπόνησης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words in the training's title"
+          }
+        }
+      }
+    },
+    "kick boxing, training, workout" : {
+      "comment" : "Reminders → Snack: the words that tell a training from the other events of the Apple Calendar, separated by commas.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kick boxing, κικ μποξ, προπόνηση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kick boxing, training, workout"
+          }
+        }
+      }
+    },
+    "Looks for your training in Apple Calendar and reminds you before it to eat something small." : {
+      "comment" : "Reminders → Snack: what it does, while it is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βρίσκει την προπόνησή σου στο Ημερολόγιο της Apple και σου θυμίζει πριν από αυτήν να φας κάτι μικρό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks for your training in Apple Calendar and reminds you before it to eat something small."
+          }
+        }
+      }
+    },
+    "Next: %@, %@, %@." : {
+      "comment" : "Reminders → Snack: the next training found, e.g. 'Next: Kick boxing, Tuesday 15 December, 19:30.'",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επόμενη: %@, %@, %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@, %@, %@."
+          }
+        }
+      }
+    },
+    "No training with these words in the next two weeks of your calendar." : {
+      "comment" : "Reminders → Snack: no training was found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχει προπόνηση με αυτές τις λέξεις στο ημερολόγιό σου τις επόμενες δύο εβδομάδες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No training with these words in the next two weeks of your calendar."
+          }
+        }
+      }
+    },
+    "It needs your Apple Calendar to see when you train." : {
+      "comment" : "Reminders → Snack: the Apple Calendar is not connected yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρειάζεται το Ημερολόγιο της Apple για να βλέπει πότε έχεις προπόνηση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It needs your Apple Calendar to see when you train."
+          }
+        }
+      }
+    },
+    "I go to bed now at" : {
+      "comment" : "Reminders → Sleep: her bedtime these days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τώρα κοιμάμαι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I go to bed now at"
+          }
+        }
+      }
+    },
+    "I'd like to go at" : {
+      "comment" : "Reminders → Sleep: the bedtime she wants.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θέλω να κοιμάμαι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'd like to go at"
+          }
+        }
+      }
+    },
+    "Tonight" : {
+      "comment" : "Reminders → Sleep: the time of tonight's reminder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απόψε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonight"
+          }
+        }
+      }
+    },
+    "An evening reminder that comes 15 minutes earlier every 3 days, from the time you go to bed now to the one you'd like." : {
+      "comment" : "Reminders → Sleep: what it does, while it is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βραδινή υπενθύμιση που έρχεται 15 λεπτά νωρίτερα κάθε 3 μέρες, από την ώρα που κοιμάσαι τώρα μέχρι την ώρα που θέλεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An evening reminder that comes 15 minutes earlier every 3 days, from the time you go to bed now to the one you'd like."
+          }
+        }
+      }
+    },
+    "It comes 15 minutes earlier every 3 days. Goal: %@, %@." : {
+      "comment" : "Reminders → Sleep: e.g. 'Goal: 1:00, Wednesday 6 January.'",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έρχεται 15 λεπτά νωρίτερα κάθε 3 μέρες. Στόχος: %@, %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It comes 15 minutes earlier every 3 days. Goal: %@, %@."
+          }
+        }
+      }
+    },
+    "Every evening at %@." : {
+      "comment" : "Reminders → Sleep: the bedtime she wanted is reached, e.g. 'Every evening at 1:00.'",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε βράδυ, %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every evening at %@."
+          }
+        }
+      }
+    },
+    "The reminders come only on the device you turn them on. Best on the one you always have with you." : {
+      "comment" : "Reminders: note at the bottom of the screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι υπενθυμίσεις έρχονται μόνο στη συσκευή όπου τις ανοίγεις. Καλύτερα σε αυτήν που έχεις πάντα μαζί σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reminders come only on the device you turn them on. Best on the one you always have with you."
+          }
+        }
+      }
+    },
+    "Notifications are off for Danai's Calendar. Allow them in the Settings app, so that the reminders can appear." : {
+      "comment" : "Reminders: she refused the system's notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ειδοποιήσεις του Danai's Calendar είναι κλειστές. Άνοιξέ τες στις Ρυθμίσεις της συσκευής για να εμφανίζονται οι υπενθυμίσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off for Danai's Calendar. Allow them in the Settings app, so that the reminders can appear."
+          }
+        }
+      }
+    },
+    "1 hour" : {
+      "comment" : "Reminders: an interval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ώρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hour"
+          }
+        }
+      }
+    },
+    "1½ hours" : {
+      "comment" : "Reminders: an interval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1½ ώρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1½ hours"
+          }
+        }
+      }
+    },
+    "2 hours" : {
+      "comment" : "Reminders: an interval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 ώρες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 hours"
+          }
+        }
+      }
+    },
+    "3 hours" : {
+      "comment" : "Reminders: an interval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 ώρες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 hours"
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "comment" : "Reminders: an interval, e.g. '30 minutes'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld λεπτά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes"
+          }
+        }
+      }
+    },
+    "I drank" : {
+      "comment" : "Button under the water reminder (a notification): she drank a glass.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ήπια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I drank"
+          }
+        }
+      }
+    },
+    "Time for water" : {
+      "comment" : "Title of the water reminder (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ώρα για νερό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for water"
+          }
+        }
+      }
+    },
+    "One glass, and on you go." : {
+      "comment" : "Text of the water reminder (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα ποτήρι και συνεχίζεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One glass, and on you go."
+          }
+        }
+      }
+    },
+    "Today's creatine, with a glass of water." : {
+      "comment" : "Text of the creatine reminder (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η σημερινή κρεατίνη, με ένα ποτήρι νερό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's creatine, with a glass of water."
+          }
+        }
+      }
+    },
+    "Eat something small" : {
+      "comment" : "Title of the reminder before a training (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φάε κάτι μικρό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eat something small"
+          }
+        }
+      }
+    },
+    "%@, %@. A banana or a yoghurt is enough." : {
+      "comment" : "Text of the reminder before a training (a notification), e.g. 'Kick boxing, 19:30. A banana or a yoghurt is enough.'",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@. Μια μπανάνα ή ένα γιαούρτι αρκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@. A banana or a yoghurt is enough."
+          }
+        }
+      }
+    },
+    "Time for bed" : {
+      "comment" : "Title of the bedtime reminder (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ώρα για ύπνο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for bed"
+          }
+        }
+      }
+    },
+    "Put the screen away and rest. Good night." : {
+      "comment" : "Text of the bedtime reminder (a notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άσε την οθόνη και ξεκουράσου. Καληνύχτα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put the screen away and rest. Good night."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

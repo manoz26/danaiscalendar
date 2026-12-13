@@ -72,6 +72,8 @@ public enum RegionID: Hashable, Sendable, CustomStringConvertible {
         case body
         /// The notes box of the week page.
         case weekNotes = "week-notes"
+        /// The habits under the notes of the week page.
+        case habits
     }
 
     /// The page title ("NOVEMBER", "2026", "TO BUY").

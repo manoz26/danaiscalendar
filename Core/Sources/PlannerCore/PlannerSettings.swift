@@ -91,6 +91,8 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case monthLayouts
     /// The first day of the week on every page (year, month, week), e.g. "sunday".
     case firstWeekday
+    /// The habits under the notes of the week page.
+    case habits
 }
 
 // MARK: - The settings
@@ -107,11 +109,13 @@ public struct PlannerSettings: Sendable, Equatable {
     public var monthLayouts: MonthLayouts
     /// The first column of every week grid and the first day of every week page.
     public var firstWeekday: Weekday
+    /// The habits under the notes of the week page (off at first).
+    public var habits: HabitSettings
 
     public init(
         palette: [InkColor] = InkPalette.colors, widths: ToolWidths = ToolWidths(), favorites: [FavoritePen] = [],
         toolbarTools: [InkTool] = InkTool.allCases, paper: PaperSettings = PaperSettings(), lock: LockMode = .off,
-        monthLayouts: MonthLayouts = MonthLayouts(), firstWeekday: Weekday = .defaultFirst
+        monthLayouts: MonthLayouts = MonthLayouts(), firstWeekday: Weekday = .defaultFirst, habits: HabitSettings = HabitSettings()
     ) {
         self.palette = InkPalette.valid(palette)
         self.widths = widths
@@ -121,6 +125,7 @@ public struct PlannerSettings: Sendable, Equatable {
         self.lock = lock
         self.monthLayouts = monthLayouts
         self.firstWeekday = firstWeekday
+        self.habits = habits
     }
 
     public init(file: SettingsFile) {
@@ -132,7 +137,8 @@ public struct PlannerSettings: Sendable, Equatable {
             paper: file.value(.paper, as: PaperSettings.self) ?? PaperSettings(),
             lock: file.value(.lock, as: LockMode.self) ?? .off,
             monthLayouts: file.value(.monthLayouts, as: MonthLayouts.self) ?? MonthLayouts(),
-            firstWeekday: file.value(.firstWeekday, as: String.self).flatMap(Weekday.init(key:)) ?? .defaultFirst
+            firstWeekday: file.value(.firstWeekday, as: String.self).flatMap(Weekday.init(key:)) ?? .defaultFirst,
+            habits: file.value(.habits, as: HabitSettings.self) ?? HabitSettings()
         )
     }
 

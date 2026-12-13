@@ -3,7 +3,7 @@ import UIKit
 import PlannerCore
 
 /// Settings sheet: drawing with a finger and the pens and colours (iPad), the paper, the
-/// lock, the Apple Calendar (events in the cells, which calendars), iCloud, the backup, and
+/// reminders and the habits, the lock, the Apple Calendar (events in the cells, which calendars), iCloud, the backup, and
 /// the version; tapping the version 5 times opens Diagnostics.
 struct SettingsView: View {
     let calendar: CalendarBook
@@ -11,6 +11,7 @@ struct SettingsView: View {
     let settings: SettingsBook
     let ink: InkController
     let lock: AppLock
+    let reminders: ReminderBook
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage(InkDefaults.drawWithFinger) private var drawWithFinger = false
@@ -98,6 +99,8 @@ struct SettingsView: View {
                         .foregroundStyle(Paper.secondary)
                 }
 
+                everyDaySection
+
                 LockSection(settings: settings, lock: lock)
 
                 calendarSection
@@ -158,6 +161,45 @@ struct SettingsView: View {
                 .accessibilityIdentifier("debug.lastBackup")
         }
         #endif
+    }
+
+    /// What helps her every day: the reminders and the habits of the week page.
+    private var everyDaySection: some View {
+        Section {
+            NavigationLink {
+                RemindersView(book: reminders, calendar: calendar)
+            } label: {
+                row(Text("Reminders"), isOn: !reminders.settings.on.isEmpty)
+            }
+            .accessibilityIdentifier("settings.reminders")
+            .listRowBackground(Paper.background)
+            NavigationLink {
+                HabitsSettingsView(settings: settings)
+            } label: {
+                row(Text("Habits"), isOn: settings.settings.habits.on)
+            }
+            .accessibilityIdentifier("settings.habits")
+            .listRowBackground(Paper.background)
+        } header: {
+            CapsLabel("Every day")
+        } footer: {
+            Text("Water, creatine, a snack before training and sleep; and small boxes to tick on the week page.")
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .foregroundStyle(Paper.secondary)
+        }
+    }
+
+    private func row(_ title: Text, isOn: Bool) -> some View {
+        LabeledContent {
+            if isOn {
+                Text("On", comment: "Settings: the reminders, or the habits, are on.")
+                    .foregroundStyle(Paper.secondary)
+            }
+        } label: {
+            title
+                .foregroundStyle(Paper.ink)
+        }
+        .font(.inter(.regular, size: 17, relativeTo: .body))
     }
 
     /// Apple Calendar: connect it; then events in the cells (on or off) and which calendars.

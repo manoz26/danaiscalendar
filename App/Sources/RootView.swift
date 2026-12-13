@@ -13,6 +13,8 @@ enum PlannerSheet: Identifiable {
     case pin(UUID)
     /// The photos of things to buy (from the To Buy page).
     case wishlist
+    /// The photos of what she eats.
+    case food
     /// A day's events of the Apple Calendar (a finger on a day).
     case day(PlannerDate)
     /// Typed items of a list; `inkedLines` are the page's lines with handwriting.
@@ -27,6 +29,7 @@ enum PlannerSheet: Identifiable {
         case .sketches(let day): "sketches:\(day?.description ?? "all")"
         case .pin(let id): "pin:\(id)"
         case .wishlist: "wishlist"
+        case .food: "food"
         case .day(let date): "day:\(date)"
         case .list(let kind, _, _): "list:\(kind.id)"
         }
@@ -43,6 +46,7 @@ struct RootView: View {
     let sketches: SketchBook
     let lists: ListBook
     let wishlist: WishlistBook
+    let food: WishlistBook
     /// The events of the Apple Calendar, printed on the pages.
     let appleCalendar: CalendarBook
     /// iCloud sync: its discreet mark on the page, and Settings.
@@ -51,6 +55,8 @@ struct RootView: View {
     let settings: SettingsBook
     /// Face ID: the journal and sketches may be locked.
     let lock: AppLock
+    /// Water, creatine, snack and sleep (Settings).
+    let reminders: ReminderBook
     @AppStorage(InkDefaults.drawWithFinger) private var drawWithFinger = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -74,9 +80,11 @@ struct RootView: View {
 
     init(
         ink: InkController, birthdays: BirthdayBook, journal: JournalBook, sketches: SketchBook,
-        lists: ListBook, wishlist: WishlistBook, appleCalendar: CalendarBook, sync: CloudSync,
-        settings: SettingsBook, lock: AppLock
+        lists: ListBook, wishlist: WishlistBook, food: WishlistBook, appleCalendar: CalendarBook, sync: CloudSync,
+        settings: SettingsBook, lock: AppLock, reminders: ReminderBook
     ) {
+        self.food = food
+        self.reminders = reminders
         self.ink = ink
         self.sync = sync
         self.settings = settings
@@ -213,6 +221,7 @@ struct RootView: View {
                 sketches.waitUntilSaved()
                 lists.waitUntilSaved()
                 wishlist.waitUntilSaved()
+                food.waitUntilSaved()
                 settings.waitUntilSaved()
                 AppLog.info("App in background")
             default:
@@ -247,7 +256,8 @@ struct RootView: View {
             events: pageEvents,
             eventClock: EventClock.current,
             monthLayouts: settings.settings.monthLayouts,
-            firstWeekday: settings.settings.firstWeekday
+            firstWeekday: settings.settings.firstWeekday,
+            habits: settings.settings.habits
         )
     }
 
@@ -319,6 +329,7 @@ struct RootView: View {
                 if case .sketch(let id) = page { sheet = .pin(id) }
             },
             wishlist: { sheet = .wishlist },
+            food: { sheet = .food },
             share: share,
             settings: { sheet = .settings }
         )
@@ -599,7 +610,7 @@ struct RootView: View {
     private func sheetView(_ sheet: PlannerSheet) -> some View {
         switch sheet {
         case .settings:
-            SettingsView(calendar: appleCalendar, sync: sync, settings: settings, ink: ink, lock: lock)
+            SettingsView(calendar: appleCalendar, sync: sync, settings: settings, ink: ink, lock: lock, reminders: reminders)
         case .birthdays:
             BirthdaysView(book: birthdays)
         case .journalPages where lock.mode == .journal && lock.isLocked,
@@ -642,6 +653,8 @@ struct RootView: View {
             SketchPinView(book: sketches, id: id, today: today)
         case .wishlist:
             WishlistView(book: wishlist)
+        case .food:
+            WishlistView(book: food)
         case .day(let date):
             DayEventsView(book: appleCalendar, day: date, now: now)
         case .list(let kind, let inkedLines, let focusNew):

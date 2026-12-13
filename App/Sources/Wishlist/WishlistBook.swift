@@ -5,15 +5,19 @@ import PlannerCore
 import SwiftUI
 import UIKit
 
-/// The wishlist ("Λίστα επιθυμιών"): photos of things she would like to buy, newest first.
-/// Each photo is the app's own copy (`Application Support/Wishlist/<id>.jpg`, see
-/// `WishlistStore`), listed in `Lists/wishlist.json`. Photos are prepared off the main
-/// thread; the list is saved after each change like the other lists.
+/// One of the app's two albums (`PhotoAlbum`): the wishlist ("Λίστα επιθυμιών"), photos of
+/// things she would like to buy, newest first; and the food ("Φαγητό"), photos of what she
+/// ate, day by day. Each photo is the app's own copy (`Application Support/Wishlist/<id>.jpg`
+/// or `Food/<id>.jpg`, see `WishlistStore`), listed in `Lists/wishlist.json` or `food.json`.
+/// Photos are prepared off the main thread; the list is saved after each change like the
+/// other lists.
 ///
 /// The photos are the user's content: nothing about them but counts goes to the log.
 @MainActor
 @Observable
 final class WishlistBook {
+    let album: PhotoAlbum
+    /// In the order of the screen: the wishlist newest first, the food by day (`FoodDay`).
     private(set) var photos: [WishlistPhoto]
     /// Photos picked and still being prepared.
     private(set) var adding = 0
@@ -28,33 +32,48 @@ final class WishlistBook {
     /// Deleted photos (for iCloud: they go on the other devices too).
     @ObservationIgnored private var tombstones: [Tombstone] = []
 
-    nonisolated static var defaultFolder: URL {
-        URL.applicationSupportDirectory.appending(path: "Wishlist", directoryHint: .isDirectory)
+    nonisolated static func folder(of album: PhotoAlbum) -> URL {
+        URL.applicationSupportDirectory.appending(path: album.folder, directoryHint: .isDirectory)
     }
 
-    nonisolated static var thumbnailFolder: URL {
-        URL.cachesDirectory.appending(path: "WishlistThumbnails", directoryHint: .isDirectory)
+    nonisolated static func thumbnailFolder(of album: PhotoAlbum) -> URL {
+        URL.cachesDirectory.appending(path: "\(album.folder)Thumbnails", directoryHint: .isDirectory)
     }
 
-    init(listsFolder: URL = ListsFolder.url, folder: URL = WishlistBook.defaultFolder, thumbnailFolder: URL = WishlistBook.thumbnailFolder) {
-        store = WishlistStore(folder: folder, thumbnailFolder: thumbnailFolder)
-        saver = JSONSaver(folder: listsFolder, fileName: WishlistFile.fileName)
+    init(_ album: PhotoAlbum = .wishlist, listsFolder: URL = ListsFolder.url, folder: URL? = nil, thumbnailFolder: URL? = nil) {
+        self.album = album
+        store = WishlistStore(
+            folder: folder ?? Self.folder(of: album), thumbnailFolder: thumbnailFolder ?? Self.thumbnailFolder(of: album)
+        )
+        saver = JSONSaver(folder: listsFolder, fileName: album.listName)
         let file = saver.read()
         let checked = store.reconcile(file?.photos ?? [])
-        photos = checked.photos
+        photos = Self.ordered(checked.photos, in: album)
         waiting = checked.waiting
         tombstones = file?.tombstones ?? []
         if checked.missing > 0 {
-            AppLog.warning("Wishlist: \(checked.missing) listed photos have no file here (yet); not shown")
+            AppLog.warning("\(album.folder): \(checked.missing) listed photos have no file here (yet); not shown")
         }
         if checked.adopted > 0 {
-            AppLog.warning("Wishlist: \(checked.adopted) photo files were not in the list; kept")
+            AppLog.warning("\(album.folder): \(checked.adopted) photo files were not in the list; kept")
         }
         if checked.missing > 0 || checked.adopted > 0 {
             persist()
         }
-        AppLog.info("Wishlist photos: \(photos.count)")
+        AppLog.info("\(album.folder) photos: \(photos.count)")
     }
+
+    private static func ordered(_ photos: [WishlistPhoto], in album: PhotoAlbum) -> [WishlistPhoto] {
+        switch album {
+        case .wishlist: WishlistPhoto.newestFirst(photos)
+        case .food: FoodDay.days(of: photos, calendar: calendar).flatMap(\.photos)
+        }
+    }
+
+    private static var calendar: Calendar { PlannerLocale.calendar(locale: AppLocale.current) }
+
+    /// The food's photos by day, the newest day first.
+    var days: [FoodDay] { FoodDay.days(of: photos, calendar: Self.calendar) }
 
     func photo(_ id: UUID) -> WishlistPhoto? {
         photos.first { $0.id == id }
@@ -84,7 +103,7 @@ final class WishlistBook {
         try store.saveCopy(data, of: photo)
         if let index = waiting.firstIndex(where: { $0.id == id }) {
             let arrived = waiting.remove(at: index)
-            photos = WishlistPhoto.newestFirst(photos + [arrived])
+            photos = Self.ordered(photos + [arrived], in: album)
         }
         return try Data(contentsOf: store.url(of: photo))
     }
@@ -96,7 +115,7 @@ final class WishlistBook {
         do {
             try store.delete(photo)
         } catch {
-            AppLog.error("Could not delete a wishlist photo's file", error)
+            AppLog.error("\(album.folder): could not delete a photo's file", error)
         }
     }
 
@@ -106,7 +125,7 @@ final class WishlistBook {
     }
 
     private func apply(_ merged: WishlistFile) {
-        let here = merged.photos.filter { store.hasFile($0) }
+        let here = Self.ordered(merged.photos.filter { store.hasFile($0) }, in: album)
         let gone = Set(photos.map(\.id)).subtracting(here.map(\.id))
         for id in gone {
             thumbnails.removeObject(forKey: id as NSUUID)
@@ -122,9 +141,10 @@ final class WishlistBook {
         store.url(of: photo)
     }
 
-    /// Adds photos picked in the system's photo picker, one after another, each at the top
-    /// of the grid as soon as it is ready. The picker hands over the original files; the
-    /// app never reads the photo library itself.
+    /// Adds photos picked in the system's photo picker, one after another, each in its place
+    /// as soon as it is ready: at the top of the wishlist, or on the day it was taken (food;
+    /// a picture that does not say when goes to today). The picker hands over the original
+    /// files; the app never reads the photo library itself.
     func add(_ items: [PhotosPickerItem]) async {
         guard !items.isEmpty else { return }
         adding += items.count
@@ -136,19 +156,38 @@ final class WishlistBook {
                     throw WishlistImageError.notAnImage
                 }
                 let store = store
+                let album = album
+                let calendar = Self.calendar
+                let now = AppClock.now
                 let photo = try await Task.detached(priority: .userInitiated) {
-                    try store.add(data)
+                    try Self.added(data, to: store, album: album, now: now, calendar: calendar)
                 }.value
-                photos.insert(photo, at: 0)
+                photos = Self.ordered(photos + [photo], in: album)
                 persist()
-                LocalChanges.post(SyncPath(photo: photo.id).path)
+                LocalChanges.post(SyncPath(photo: photo.id, in: album).path)
                 added += 1
             } catch {
                 failedToAdd += 1
-                AppLog.error("Could not add a photo to the wishlist", error)
+                AppLog.error("\(album.folder): could not add a photo", error)
             }
         }
-        AppLog.info("Wishlist: \(added) photos added (\(photos.count) in all)")
+        AppLog.info("\(album.folder): \(added) photos added (\(photos.count) in all)")
+    }
+
+    /// The app's copy of a picked photo. Food remembers when it was taken, and that day.
+    nonisolated static func added(
+        _ data: Data, to store: WishlistStore, album: PhotoAlbum, now: Date, calendar: Calendar
+    ) throws -> WishlistPhoto {
+        switch album {
+        case .wishlist:
+            return try store.add(data)
+        case .food:
+            let taken = WishlistImages.taken(data, calendar: calendar, now: now) ?? now
+            var photo = try store.add(data, created: taken)
+            photo.day = PlannerDate(date: taken, calendar: calendar)
+            photo.modified = now
+            return photo
+        }
     }
 
     /// Deletes the app's copy (never anything in the photo library).
@@ -163,10 +202,10 @@ final class WishlistBook {
             do {
                 try store.delete(photo)
             } catch {
-                AppLog.error("Could not delete a wishlist photo's file", error)
+                AppLog.error("Could not delete a photo's file", error)
             }
         }
-        AppLog.info("Wishlist photo deleted (\(photos.count) left)")
+        AppLog.info("\(album.folder) photo deleted (\(photos.count) left)")
     }
 
     /// The grid's small picture: from memory, else from the cache folder (made if missing).
@@ -182,7 +221,7 @@ final class WishlistBook {
         if let image {
             thumbnails.setObject(image, forKey: photo.id as NSUUID)
         } else {
-            AppLog.warning("Could not make a wishlist thumbnail")
+            AppLog.warning("\(album.folder): could not make a thumbnail")
         }
         return image
     }
@@ -204,23 +243,32 @@ final class WishlistBook {
     }
 
     #if DEBUG
-    /// `-DCSampleWishlist YES`: five made-up photos (drawn by the code, not real ones), if
-    /// there are none. They go through the same preparing as picked photos.
+    /// `-DCSampleWishlist YES`, `-DCSampleFood YES`: five made-up photos (drawn by the code,
+    /// not real ones), if there are none. They go through the same preparing as picked
+    /// photos. The food: two today, two yesterday and one a week ago.
     func addSamplesIfRequested() {
-        guard LaunchOptions.sampleWishlist, photos.isEmpty else { return }
+        guard album == .food ? LaunchOptions.sampleFood : LaunchOptions.sampleWishlist, photos.isEmpty else { return }
         let start = Date(timeIntervalSince1970: 1_850_000_000)
+        let today = PlannerDate(date: AppClock.now, calendar: Self.calendar)
         for index in 0..<5 {
             do {
                 var photo = try store.add(Self.samplePhoto(index))
-                photo.created = start.addingTimeInterval(TimeInterval(index * 60))
+                switch album {
+                case .wishlist:
+                    photo.created = start.addingTimeInterval(TimeInterval(index * 60))
+                case .food:
+                    let day = today.adding(days: [0, 0, -1, -1, -7][index])
+                    photo.day = day
+                    photo.created = day.midnight(in: Self.calendar).addingTimeInterval(TimeInterval((1 + index) * 3600))
+                }
                 photos.append(photo)
             } catch {
-                AppLog.error("Could not make a sample wishlist photo", error)
+                AppLog.error("Could not make a sample photo", error)
             }
         }
-        photos = WishlistPhoto.newestFirst(photos)
+        photos = Self.ordered(photos, in: album)
         persist()
-        AppLog.info("Sample wishlist photos added")
+        AppLog.info("\(album.folder): sample photos added")
     }
 
     /// A colourful picture: a background, a big shape and a number. Some are portrait, some

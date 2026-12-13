@@ -13,8 +13,12 @@ struct DanaisCalendarApp: App {
     @State private var lists: ListBook
     /// The photos of things she would like to buy.
     @State private var wishlist: WishlistBook
+    /// The photos of what she eats, day by day.
+    @State private var food: WishlistBook
     /// The events of the Apple Calendar (read, never copied).
     @State private var appleCalendar: CalendarBook
+    /// Water, creatine, the snack before training and bedtime: notifications of this device.
+    @State private var reminders: ReminderBook
     /// iCloud: the same pages, lists and photos on every device.
     @State private var sync: CloudSync
     /// Her palette, pens, paper and lock (prompt 9), the same on every device.
@@ -53,12 +57,14 @@ struct DanaisCalendarApp: App {
         let journal = JournalBook()
         let sketches = SketchBook()
         let lists = ListBook()
-        let wishlist = WishlistBook()
+        let wishlist = WishlistBook(.wishlist)
+        let food = WishlistBook(.food)
         #if DEBUG
         journal.addSamplesIfRequested()
         sketches.addSamplesIfRequested()
         lists.addSamplesIfRequested()
         wishlist.addSamplesIfRequested()
+        food.addSamplesIfRequested()
         #endif
         journal.newPaper = settings.settings.paper
         let lock = AppLock(mode: settings.settings.lock)
@@ -77,10 +83,13 @@ struct DanaisCalendarApp: App {
         _sketches = State(initialValue: sketches)
         _lists = State(initialValue: lists)
         _wishlist = State(initialValue: wishlist)
-        _appleCalendar = State(initialValue: CalendarBook())
+        _food = State(initialValue: food)
+        let appleCalendar = CalendarBook()
+        _appleCalendar = State(initialValue: appleCalendar)
+        _reminders = State(initialValue: ReminderBook(calendar: appleCalendar))
         let sync = CloudSync(owner: AppSyncOwner(
             ink: ink, birthdays: birthdays, journal: journal, sketches: sketches, lists: lists, wishlist: wishlist,
-            settings: settings
+            food: food, settings: settings
         ))
         sync.start()
         _sync = State(initialValue: sync)
@@ -90,6 +99,10 @@ struct DanaisCalendarApp: App {
         WindowGroup {
             root
                 .modifier(WidgetFeedUpdates(feed: widgetFeed, calendar: appleCalendar, lists: lists))
+                .modifier(ReminderUpdates(book: reminders, calendar: appleCalendar))
+        }
+        .backgroundTask(.appRefresh(ReminderBook.refreshTask)) { [reminders] in
+            await reminders.refreshInBackground()
         }
     }
 
@@ -129,13 +142,15 @@ struct DanaisCalendarApp: App {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 PhoneRootView(
                     ink: ink, birthdays: birthdays, journal: journal, sketches: sketches, lists: lists,
-                    wishlist: wishlist, appleCalendar: appleCalendar, sync: sync, settings: settings, lock: lock
+                    wishlist: wishlist, food: food, appleCalendar: appleCalendar, sync: sync, settings: settings, lock: lock,
+                    reminders: reminders
                 )
                 .lockCover(lock)
             } else {
                 RootView(
                     ink: ink, birthdays: birthdays, journal: journal, sketches: sketches, lists: lists,
-                    wishlist: wishlist, appleCalendar: appleCalendar, sync: sync, settings: settings, lock: lock
+                    wishlist: wishlist, food: food, appleCalendar: appleCalendar, sync: sync, settings: settings, lock: lock,
+                    reminders: reminders
                 )
                 .lockCover(lock)
             }

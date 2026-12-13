@@ -3,24 +3,23 @@ import Foundation
 // MARK: - Synced files
 
 /// A file the app keeps the same on every device (prompt 7): a page, a list, or a photo of
-/// the wishlist, by its path inside the data folder (`Pages/month-2026-11.dcpage`,
-/// `Lists/todo.json`, `Wishlist/<id>.jpg`). The same paths are used on this device
+/// the wishlist or of her food, by its path inside the data folder (`Pages/month-2026-11.dcpage`,
+/// `Lists/todo.json`, `Wishlist/<id>.jpg`, `Food/<id>.jpg`). The same paths are used on this device
 /// (`Application Support`) and in iCloud.
 public struct SyncPath: Hashable, Sendable, Comparable, CustomStringConvertible {
     public enum Kind: Hashable, Sendable {
         case page(PlannerPage)
         /// One of `listNames`.
         case list(String)
-        case photo(UUID)
+        case photo(PhotoAlbum, UUID)
     }
 
     public static let pagesFolder = "Pages"
     public static let listsFolder = "Lists"
-    public static let photosFolder = "Wishlist"
-    public static let folders = [listsFolder, pagesFolder, photosFolder]
+    public static let folders = [listsFolder, pagesFolder] + PhotoAlbum.allCases.map(\.folder)
     public static let listNames: Set<String> = [
         JournalFile.fileName, SketchFile.fileName, ListFile.todoFileName, ListFile.toBuyFileName,
-        WishlistFile.fileName, LocalBirthdayStore.fileName, SettingsFile.fileName,
+        PhotoAlbum.wishlist.listName, PhotoAlbum.food.listName, LocalBirthdayStore.fileName, SettingsFile.fileName,
     ]
 
     public let path: String
@@ -42,12 +41,11 @@ public struct SyncPath: Hashable, Sendable, Comparable, CustomStringConvertible 
         case Self.listsFolder:
             guard Self.listNames.contains(name) else { return nil }
             kind = .list(name)
-        case Self.photosFolder:
-            guard name.hasSuffix(".jpg"), let id = UUID(uuidString: String(name.dropLast(4))),
-                  Self.photoName(id) == name else { return nil }
-            kind = .photo(id)
         default:
-            return nil
+            guard let album = PhotoAlbum.allCases.first(where: { $0.folder == folder }),
+                  name.hasSuffix(".jpg"), let id = UUID(uuidString: String(name.dropLast(4))),
+                  Self.photoName(id) == name else { return nil }
+            kind = .photo(album, id)
         }
         self.path = path
     }
@@ -57,9 +55,9 @@ public struct SyncPath: Hashable, Sendable, Comparable, CustomStringConvertible 
         kind = .page(page)
     }
 
-    public init(photo id: UUID) {
-        path = "\(Self.photosFolder)/\(Self.photoName(id))"
-        kind = .photo(id)
+    public init(photo id: UUID, in album: PhotoAlbum = .wishlist) {
+        path = "\(album.folder)/\(Self.photoName(id))"
+        kind = .photo(album, id)
     }
 
     /// `name` must be one of `listNames`.

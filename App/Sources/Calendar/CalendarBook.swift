@@ -111,6 +111,12 @@ final class CalendarBook {
         sourceChanged()
     }
 
+    /// Reads the calendars again (the app was asleep while they may have changed).
+    func reload() {
+        refreshAccess()
+        sourceChanged()
+    }
+
     /// The events of the shown calendars printed on the days from `first` through `last`.
     func events(from first: PlannerDate, through last: PlannerDate) -> [CalendarEvent] {
         // Read so that views follow them.

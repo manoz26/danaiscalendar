@@ -216,6 +216,16 @@ struct TemplateRendererTests {
                 week: weekOf(2026, 11, 9), locale: greek, labels: greekWeek,
                 month: YearMonth(year: 2026, month: 11), today: today
             )),
+            ("week-2026-12-14-el-habits", WeekPageTemplate.make(
+                week: weekOf(2026, 12, 14), locale: greek,
+                labels: WeekPageLabels(week: "Εβδομάδα", notes: "Σημειώσεις", habits: "Συνήθειες"),
+                month: YearMonth(year: 2026, month: 12), today: PlannerDate(year: 2026, month: 12, day: 16),
+                habits: ["Νερό", "Πρωινό", "Χωρίς σως", "Ύπνος"]
+            )),
+            ("week-2026-12-14-en-six-habits", WeekPageTemplate.make(
+                week: weekOf(2026, 12, 14), locale: english, labels: .english, month: YearMonth(year: 2026, month: 12),
+                habits: ["Water", "Breakfast", "No sauce", "Sleep", "Reading before bed, without the phone", "Stretching"]
+            )),
             ("week-2026-03-30-el", WeekPageTemplate.make(
                 week: weekOf(2026, 3, 30), locale: greek, labels: greekWeek, month: YearMonth(year: 2026, month: 3)
             )),

@@ -43,7 +43,7 @@ final class TestOwner: SyncOwner {
                 result = try Self.merge(JournalFile.self, data, local, JournalFile.merged)
             case SketchFile.fileName:
                 result = try Self.merge(SketchFile.self, data, local, SketchFile.merged)
-            case WishlistFile.fileName:
+            case PhotoAlbum.wishlist.listName, PhotoAlbum.food.listName:
                 result = try Self.merge(WishlistFile.self, data, local, WishlistFile.merged)
             default:
                 let theirs = try BirthdayFile(decoding: data)
@@ -64,10 +64,11 @@ final class TestOwner: SyncOwner {
                 paths.insert(SyncPath(page: .journal(tombstone.id)).path)
             }
         }
-        if let wishlist = try? JSONFileStore<WishlistFile>(folder: lists, fileName: WishlistFile.fileName).load() {
-            let present = Set(wishlist.photos.map(\.id))
-            for tombstone in wishlist.tombstones where !present.contains(tombstone.id) {
-                paths.insert(SyncPath(photo: tombstone.id).path)
+        for album in PhotoAlbum.allCases {
+            guard let file = try? JSONFileStore<WishlistFile>(folder: lists, fileName: album.listName).load() else { continue }
+            let present = Set(file.photos.map(\.id))
+            for tombstone in file.tombstones where !present.contains(tombstone.id) {
+                paths.insert(SyncPath(photo: tombstone.id, in: album).path)
             }
         }
         return paths
@@ -437,8 +438,13 @@ struct SyncPlannerTests {
         #expect(SyncPath("Pages/month-2026-11.dcpage.unreadable-1800000000") == nil)
         #expect(SyncPath("Lists/todo.json")?.kind == .list("todo.json"))
         #expect(SyncPath("Lists/state.json") == nil)
-        #expect(SyncPath("Wishlist/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg")?.kind == .photo(id))
+        #expect(SyncPath("Wishlist/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg")?.kind == .photo(.wishlist, id))
         #expect(SyncPath(photo: id).path == "Wishlist/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg")
+        #expect(SyncPath("Food/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg")?.kind == .photo(.food, id))
+        #expect(SyncPath(photo: id, in: .food).path == "Food/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg")
+        #expect(SyncPath("Lists/food.json")?.kind == .list("food.json"))
+        #expect(SyncPath("Lists/1E2D3C4B-5A69-4788-9900-AABBCCDDEEFF.jpg") == nil)
+        #expect(SyncPath.folders == ["Lists", "Pages", "Wishlist", "Food"])
         #expect(SyncPath("Diagnostics/DanaisCalendar-log.txt") == nil)
         #expect(SyncPath("../Pages/year-2026.dcpage") == nil)
         #expect(SyncPath("Pages/x/year-2026.dcpage") == nil)

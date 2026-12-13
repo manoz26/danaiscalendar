@@ -18,6 +18,8 @@ struct PlannerData: Equatable {
     var monthLayouts = MonthLayouts()
     /// The first day of the week (Settings → Week starts on).
     var firstWeekday: Weekday = .defaultFirst
+    /// The habits under the notes of the week pages (Settings → Habits).
+    var habits = HabitSettings()
 }
 
 /// What one planner page shows: its printed template, and the parts VoiceOver and the
@@ -80,14 +82,16 @@ struct PlannerPageContent: Equatable {
             template = WeekPageTemplate.make(
                 week: week, locale: locale, labels: Self.weekLabels, month: month ?? week.month, today: today,
                 journalDays: data.journal.datedDays, birthdayDays: Set(notes.map(\.date)),
-                events: data.events, eventClock: data.eventClock
+                events: data.events, eventClock: data.eventClock,
+                habits: data.habits.printed(on: week, usual: Self.usualHabits)
             )
             identifier = "page.week"
             let name = "\(WeekTitle.days(of: week, locale: locale)) \(WeekTitle.years(of: week))"
             accessibilityLabel = String(localized: "Week page for \(name)", comment: "VoiceOver: the week page, e.g. 'Week page for 9 – 15 November 2026'.")
             accessibilityItems = Self.weekItems(
                 week: week, template: template, locale: locale, birthdays: notes, journalDays: data.journal.datedDays,
-                events: data.events, clock: data.eventClock
+                events: data.events, clock: data.eventClock,
+                habits: data.habits.printed(on: week, usual: Self.usualHabits)
             )
         case .toBuy:
             let items = TypedLists.printed(data.toBuy, lineCount: TypedListKind.toBuy.lineCount)
@@ -142,8 +146,19 @@ struct PlannerPageContent: Equatable {
     static var weekLabels: WeekPageLabels {
         WeekPageLabels(
             week: String(localized: "Week", comment: "Printed in capitals at the top right of the week page, before the week's number, e.g. 'WEEK 46'."),
-            notes: String(localized: "Notes", comment: "Label of the notes box on the week page.")
+            notes: String(localized: "Notes", comment: "Label of the notes box on the week page."),
+            habits: String(localized: "Habits", comment: "Label of the small boxes to tick under the notes of the week page (printed in capitals), and the title of their settings.")
         )
+    }
+
+    /// The habits before she writes her own.
+    static var usualHabits: [String] {
+        [
+            String(localized: "Water", comment: "A habit on the week page: she drank enough water."),
+            String(localized: "Breakfast", comment: "A habit on the week page: she had breakfast."),
+            String(localized: "No sauce", comment: "A habit on the week page: she ate without sauce."),
+            String(localized: "Sleep", comment: "A habit on the week page: she slept on time."),
+        ]
     }
 
     static var labels: MonthPageLabels {
@@ -287,7 +302,7 @@ struct PlannerPageContent: Equatable {
 
     private static func weekItems(
         week: PlannerWeek, template: PageTemplate, locale: Locale, birthdays: [BirthdayNote], journalDays: Set<PlannerDate>,
-        events: [CalendarEvent], clock: EventClock
+        events: [CalendarEvent], clock: EventClock, habits: [String]
     ) -> [PageAccessibilityItem] {
         var items: [PageAccessibilityItem] = []
         if let region = template.region(.title) {
@@ -323,6 +338,18 @@ struct PlannerPageContent: Equatable {
                     rect: region.rect,
                     traits: .staticText
                 ))
+            case .section(.habits):
+                // A line per habit; the Pencil ticks its boxes, so they are ink, not buttons.
+                let grid = WeekPageLayout(week: week).habitGrid(count: habits.count)
+                for (index, (habit, row)) in zip(habits, grid?.rows ?? []).enumerated() {
+                    items.append(PageAccessibilityItem(
+                        identifier: "habit.\(index + 1)",
+                        label: "\(weekLabels.habits): \(habit)",
+                        value: nil,
+                        rect: row.frame,
+                        traits: .staticText
+                    ))
+                }
             default:
                 break
             }
@@ -546,6 +573,17 @@ enum LaunchOptions {
     /// `-DCSampleWishlist YES`: five made-up wishlist photos (drawn by the code), if there are none.
     static var sampleWishlist: Bool { ProcessInfo.processInfo.arguments.contains("-DCSampleWishlist") }
 
+    /// `-DCSampleFood YES`: the same five in the food (two today, two yesterday, one a week ago).
+    static var sampleFood: Bool { ProcessInfo.processInfo.arguments.contains("-DCSampleFood") }
+
+    /// `-DCSampleHabits YES`: the habits on, since 1 March 2029 (`SettingsBook`).
+    static var sampleHabits: Bool { ProcessInfo.processInfo.arguments.contains("-DCSampleHabits") }
+
+    /// `-DCFakeNotifications ask|yes|no`: a list in memory instead of the system's
+    /// notifications (`FakeReminderCenter`): not asked yet (asking allows them), allowed,
+    /// or refused. With `-DCSampleEvents` there is also a kick boxing training.
+    static var fakeNotifications: String? { value(after: "-DCFakeNotifications")?.lowercased() }
+
     /// `-DCSampleEvents YES`: made-up calendars and events (March 2029) instead of the device's,
     /// with access; `-DCSampleEvents ask`: the same, after "Connect Apple Calendar" (no system dialog).
     static var sampleEvents: String? {
@@ -623,13 +661,15 @@ enum LaunchOptions {
         try? FileManager.default.removeItem(at: InkLibrary.defaultFolder)
         try? FileManager.default.removeItem(at: BirthdayBook.defaultFolder)
         try? FileManager.default.removeItem(at: ListsFolder.url)
-        try? FileManager.default.removeItem(at: WishlistBook.defaultFolder)
-        try? FileManager.default.removeItem(at: WishlistBook.thumbnailFolder)
+        for album in PhotoAlbum.allCases {
+            try? FileManager.default.removeItem(at: WishlistBook.folder(of: album))
+            try? FileManager.default.removeItem(at: WishlistBook.thumbnailFolder(of: album))
+        }
         try? FileManager.default.removeItem(at: CloudSync.stateFolder)
         if !keepCloud {
             try? FileManager.default.removeItem(at: fakeCloudFolder)
         }
-        for key in InkDefaults.all + CalendarDefaults.all + PhoneDefaults.all + [Intro.seenKey] {
+        for key in InkDefaults.all + CalendarDefaults.all + PhoneDefaults.all + ReminderDefaults.all + [Intro.seenKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         AppLog.info("Test data reset")

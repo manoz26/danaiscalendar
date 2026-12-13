@@ -69,6 +69,21 @@ final class SettingsBook {
         set(.firstWeekday, day == .defaultFirst ? nil : day.key)
     }
 
+    /// The habits of the week page. Turned on, they are printed from this week on; older
+    /// weeks stay as she wrote them.
+    func setHabits(_ habits: HabitSettings) {
+        var new = habits
+        if new.on {
+            let today = PlannerDate(date: AppClock.now, calendar: PlannerLocale.calendar(locale: AppLocale.current))
+            let first = PlannerWeek(containing: today, firstWeekday: settings.firstWeekday).start
+            new.since = min(new.since ?? first, first)
+        }
+        if new.on != settings.habits.on {
+            AppLog.info("Habits: \(new.on ? "on" : "off")")
+        }
+        set(.habits, new == HabitSettings() ? nil : new)
+    }
+
     /// Settings back to the defaults ("Reset" of a section), on every device.
     func reset(_ keys: [SettingKey]) {
         for key in keys {
@@ -184,6 +199,9 @@ final class SettingsBook {
         setPaper(paper)
         if let lock = LaunchOptions.lockMode { setLock(lock) }
         if let day = LaunchOptions.weekStart { setFirstWeekday(day) }
+        if LaunchOptions.sampleHabits {
+            setHabits(HabitSettings(on: true, since: PlannerDate(year: 2029, month: 2, day: 26)))
+        }
         if let name = LaunchOptions.monthLayout {
             var layouts = settings.monthLayouts
             switch name {

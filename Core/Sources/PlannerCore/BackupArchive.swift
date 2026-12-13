@@ -1,6 +1,6 @@
 import Foundation
 
-/// All the user's data in one file (Settings → Backup): every page, list and wishlist photo,
+/// All the user's data in one file (Settings → Backup): every page, list and photo,
 /// as they are in the data folder. Restoring adds back what the backup has and deletes nothing.
 ///
 /// File layout (`Danai's Calendar 2026-11-15.dcbackup`):

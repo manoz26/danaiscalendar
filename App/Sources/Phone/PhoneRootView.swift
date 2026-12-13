@@ -63,7 +63,7 @@ enum PhoneSheet: Identifiable {
 ///   for the next month); its year from the title, a day's sheet from a tap, the week
 ///   from there.
 /// - Today: today's and the next days' events, the month's to-dos, quick adding.
-/// - Lists: to buy, to do, birthdays and the wishlist, made for one hand.
+/// - Lists: to buy, to do, food, birthdays and the wishlist, made for one hand.
 /// - Journal: the journal's pages and the sketches, as pictures and in full.
 ///
 /// One canvas shows every page (as on the iPad); the other tabs cover it.
@@ -74,10 +74,12 @@ struct PhoneRootView: View {
     let sketches: SketchBook
     let lists: ListBook
     let wishlist: WishlistBook
+    let food: WishlistBook
     let appleCalendar: CalendarBook
     let sync: CloudSync
     let settings: SettingsBook
     let lock: AppLock
+    let reminders: ReminderBook
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var now = AppClock.now
@@ -97,9 +99,11 @@ struct PhoneRootView: View {
 
     init(
         ink: InkController, birthdays: BirthdayBook, journal: JournalBook, sketches: SketchBook,
-        lists: ListBook, wishlist: WishlistBook, appleCalendar: CalendarBook, sync: CloudSync,
-        settings: SettingsBook, lock: AppLock
+        lists: ListBook, wishlist: WishlistBook, food: WishlistBook, appleCalendar: CalendarBook, sync: CloudSync,
+        settings: SettingsBook, lock: AppLock, reminders: ReminderBook
     ) {
+        self.food = food
+        self.reminders = reminders
         self.ink = ink
         self.settings = settings
         self.lock = lock
@@ -241,6 +245,7 @@ struct PhoneRootView: View {
                 sketches.waitUntilSaved()
                 lists.waitUntilSaved()
                 wishlist.waitUntilSaved()
+                food.waitUntilSaved()
                 settings.waitUntilSaved()
                 AppLog.info("App in background")
             default:
@@ -302,7 +307,8 @@ struct PhoneRootView: View {
             events: events(on: page),
             eventClock: EventClock.current,
             monthLayouts: settings.settings.monthLayouts,
-            firstWeekday: settings.settings.firstWeekday
+            firstWeekday: settings.settings.firstWeekday,
+            habits: settings.settings.habits
         )
     }
 
@@ -349,7 +355,7 @@ struct PhoneRootView: View {
             )
         case .lists:
             PhoneListsView(
-                lists: lists, birthdays: birthdays, wishlist: wishlist, ink: ink, today: today,
+                lists: lists, birthdays: birthdays, wishlist: wishlist, food: food, ink: ink, today: today,
                 onOpenToBuyPage: { reading[.lists] = .toBuy },
                 onSettings: { sheet = .settings }
             )
@@ -584,7 +590,7 @@ struct PhoneRootView: View {
     private func sheetView(_ sheet: PhoneSheet) -> some View {
         switch sheet {
         case .settings:
-            SettingsView(calendar: appleCalendar, sync: sync, settings: settings, ink: ink, lock: lock)
+            SettingsView(calendar: appleCalendar, sync: sync, settings: settings, ink: ink, lock: lock, reminders: reminders)
         case .day(let date, let handwriting, let showsWeek):
             PhoneDayView(
                 book: appleCalendar, day: date, now: now,

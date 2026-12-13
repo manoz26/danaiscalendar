@@ -17,6 +17,7 @@ struct PlannerBarActions {
     var journalPages: () -> Void
     var pinSketch: () -> Void
     var wishlist: () -> Void
+    var food: () -> Void
     var share: (PageExportFormat) -> Void
     var settings: () -> Void
 }
@@ -28,7 +29,7 @@ struct PlannerBarActions {
 ///   tabs on the right),
 /// - the open page's own tools (journal: new page, page details, all pages; sketch: pin to a
 ///   day; To Buy: the wishlist, also on the narrowest bar),
-/// - New sketch (always there on iPad), Birthdays (gift), To Buy (bag),
+/// - New sketch (always there on iPad), Food (fork and knife), Birthdays (gift), To Buy (bag),
 /// - previous/next, Today, Share and Settings.
 ///
 /// When it does not fit (iPhone, narrow Split View), JOURNAL and SKETCHES become icons,
@@ -75,6 +76,8 @@ struct PlannerTopBar: View {
                     BarIconButton(systemName: "pencil.tip.crop.circle.badge.plus", identifier: "nav.newSketch", compact: compact, action: actions.newSketch)
                         .accessibilityLabel(Text("New sketch"))
                 }
+                BarIconButton(systemName: "fork.knife", identifier: "nav.food", compact: compact, action: actions.food)
+                    .accessibilityLabel(Text(verbatim: PhotoAlbum.food.title))
             } else if page == .toBuy {
                 // The To Buy page has no arrows: room for the wishlist even on the iPhone.
                 pageTools(style)
@@ -221,9 +224,7 @@ struct PlannerTopBar: View {
         }
     }
 
-    static var wishlistTitle: String {
-        String(localized: "Wishlist", comment: "The wishlist: photos of things she would like to buy. Button on the To Buy page (printed in capitals) and title of its screen.")
-    }
+    static var wishlistTitle: String { PhotoAlbum.wishlist.title }
 
     private var shareMenu: some View {
         Menu {
@@ -303,6 +304,14 @@ struct PlannerTopBar: View {
             default:
                 EmptyView()
             }
+            Button(action: actions.food) {
+                Label {
+                    Text(verbatim: PhotoAlbum.food.title)
+                } icon: {
+                    Image(systemName: "fork.knife")
+                }
+            }
+            .accessibilityIdentifier("nav.food")
             Menu {
                 shareButtons
             } label: {

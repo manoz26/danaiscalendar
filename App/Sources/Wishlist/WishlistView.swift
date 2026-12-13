@@ -8,6 +8,9 @@ import UIKit
 /// The picker needs no permission: the app sees only the photos she picks, and copies
 /// them. Tap a photo for the whole screen; hold one to delete it. Photos keep their
 /// colours; everything around them is black and white.
+///
+/// The food ("Φαγητό", from the fork and knife in the top bar) is the same screen with the
+/// photos under their days, and bigger.
 struct WishlistView: View {
     let book: WishlistBook
     /// Inside the iPhone's Lists tab (not a sheet): no title and no Done.
@@ -25,6 +28,8 @@ struct WishlistView: View {
             ScrollView {
                 if photos.isEmpty && book.adding == 0 {
                     emptyState
+                } else if book.album == .food {
+                    foodDays
                 } else {
                     LazyVGrid(columns: columns, spacing: spacing) {
                         ForEach(0..<book.adding, id: \.self) { _ in
@@ -38,7 +43,7 @@ struct WishlistView: View {
                 }
             }
             .background(Paper.fill)
-            .navigationTitle(embedded ? Text(verbatim: "") : Text("Wishlist"))
+            .navigationTitle(Text(verbatim: embedded ? "" : book.album.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -47,7 +52,7 @@ struct WishlistView: View {
                             .font(.system(size: 19, weight: .semibold))
                     }
                     .accessibilityLabel(Text("Add photos"))
-                    .accessibilityIdentifier("wishlist.add")
+                    .accessibilityIdentifier("\(prefix).add")
                 }
                 if !embedded {
                     ToolbarItem(placement: .confirmationAction) {
@@ -57,7 +62,7 @@ struct WishlistView: View {
                             Text("Done")
                                 .font(.inter(.semibold, size: 17, relativeTo: .body))
                         }
-                        .accessibilityIdentifier("wishlist.done")
+                        .accessibilityIdentifier("\(prefix).done")
                     }
                 }
             }
@@ -72,7 +77,7 @@ struct WishlistView: View {
                 } label: {
                     Text("Delete")
                 }
-                .accessibilityIdentifier("wishlist.confirmDelete")
+                .accessibilityIdentifier("\(prefix).confirmDelete")
                 Button(role: .cancel) {
                 } label: {
                     Text("Cancel")
@@ -105,8 +110,49 @@ struct WishlistView: View {
 
     // MARK: - Parts
 
+    /// Of the identifiers: "wishlist" or "food".
+    private var prefix: String { book.album.rawValue }
     private var compact: Bool { sizeClass == .compact }
     private var spacing: CGFloat { compact ? 4 : 8 }
+
+    /// The food's photos under their days: big squares, the newest day on top.
+    private var foodDays: some View {
+        let days = book.days
+        let today = PlannerDate(date: AppClock.now, calendar: PlannerLocale.calendar(locale: AppLocale.current))
+        let numbers = Dictionary(uniqueKeysWithValues: book.photos.enumerated().map { ($0.element.id, $0.offset + 1) })
+        return LazyVGrid(columns: foodColumns, alignment: .leading, spacing: spacing) {
+            if book.adding > 0 {
+                Section {
+                    ForEach(0..<book.adding, id: \.self) { _ in
+                        addingCell
+                    }
+                }
+            }
+            ForEach(days) { day in
+                Section {
+                    ForEach(day.photos) { photo in
+                        cell(photo, number: numbers[photo.id] ?? 0)
+                    }
+                } header: {
+                    Text(verbatim: FoodDayTitle.text(for: day.date, today: today, locale: AppLocale.current))
+                        .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                        .foregroundStyle(Paper.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, compact ? 12 : 8)
+                        .padding(.top, 22)
+                        .padding(.bottom, 8)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("food.day.\(day.date)")
+                }
+            }
+        }
+        .padding(.horizontal, compact ? 0 : 12)
+        .padding(.bottom, 24)
+    }
+
+    private var foodColumns: [GridItem] {
+        [GridItem(.adaptive(minimum: compact ? 160 : 200, maximum: 420), spacing: spacing)]
+    }
 
     private var columns: [GridItem] {
         [GridItem(.adaptive(minimum: compact ? 104 : 170, maximum: 260), spacing: spacing)]
@@ -137,17 +183,24 @@ struct WishlistView: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(Text("Add photos"))
-            .accessibilityIdentifier("wishlist.empty.add")
-            Text("Add photos of things you'd like to buy.")
+            .accessibilityIdentifier("\(prefix).empty.add")
+            emptyText
                 .font(.inter(.regular, size: 16, relativeTo: .body))
                 .foregroundStyle(Paper.secondary)
                 .multilineTextAlignment(.center)
-                .accessibilityIdentifier("wishlist.empty")
+                .accessibilityIdentifier("\(prefix).empty")
         }
         .frame(maxWidth: 420)
         .padding(.vertical, 80)
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
+    }
+
+    private var emptyText: Text {
+        switch book.album {
+        case .wishlist: Text("Add photos of things you'd like to buy.")
+        case .food: Text("Add photos of what you eat. Each one goes to its day.")
+        }
     }
 
     /// A photo still being prepared.
@@ -160,7 +213,7 @@ struct WishlistView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Adding photos…"))
-            .accessibilityIdentifier("wishlist.adding")
+            .accessibilityIdentifier("\(prefix).adding")
     }
 
     private func cell(_ photo: WishlistPhoto, number: Int) -> some View {
@@ -177,7 +230,7 @@ struct WishlistView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Photo \(number)"))
-        .accessibilityIdentifier("wishlist.cell")
+        .accessibilityIdentifier("\(prefix).cell")
         .contextMenu {
             Button {
                 pendingDelete = photo
@@ -185,6 +238,34 @@ struct WishlistView: View {
                 Label("Delete photo", systemImage: "trash")
             }
         }
+    }
+}
+
+extension PhotoAlbum {
+    /// The name of its screen.
+    var title: String {
+        switch self {
+        case .wishlist: String(localized: "Wishlist", comment: "The wishlist: photos of things she would like to buy. Button on the To Buy page (printed in capitals) and title of its screen.")
+        case .food: String(localized: "Food", comment: "The photos of what she eats, day by day: top bar button, iPhone list and title of the screen.")
+        }
+    }
+}
+
+/// "Today", "Yesterday", "Friday 11 December" (with the year when it is another one).
+enum FoodDayTitle {
+    static func text(for date: PlannerDate, today: PlannerDate, locale: Locale) -> String {
+        if date == today { return String(localized: "Today") }
+        if date == today.adding(days: -1) {
+            return String(localized: "Yesterday", comment: "Food: the photos of yesterday, under this title.")
+        }
+        let calendar = PlannerLocale.calendar(locale: locale)
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate(date.year == today.year ? "EEEEdMMMM" : "EEEEdMMMMy")
+        let text = formatter.string(from: date.midnight(in: calendar).addingTimeInterval(12 * 3600))
+        return text.prefix(1).uppercased(with: locale) + text.dropFirst()
     }
 }
 
@@ -228,6 +309,8 @@ struct WishlistPhotoViewer: View {
         _current = State(initialValue: start)
     }
 
+    private var prefix: String { book.album.rawValue }
+
     var body: some View {
         let photos = book.photos
         let index = photos.firstIndex { $0.id == current } ?? 0
@@ -244,16 +327,25 @@ struct WishlistPhotoViewer: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Close"))
-                .accessibilityIdentifier("wishlist.viewer.close")
+                .accessibilityIdentifier("\(prefix).viewer.close")
 
                 Spacer()
-                Text(verbatim: "\(index + 1) / \(photos.count)")
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(Paper.ink)
-                    .monospacedDigit()
-                    .accessibilityLabel(Text("Photo \(index + 1) of \(photos.count)"))
-                    .accessibilityValue(Text(verbatim: "\(index + 1)/\(photos.count)"))
-                    .accessibilityIdentifier("wishlist.viewer.position")
+                VStack(spacing: 2) {
+                    if let day = dayTitle(photos, index) {
+                        Text(verbatim: day)
+                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(Paper.ink)
+                            .lineLimit(1)
+                            .accessibilityIdentifier("\(prefix).viewer.day")
+                    }
+                    Text(verbatim: "\(index + 1) / \(photos.count)")
+                        .font(.inter(.semibold, size: book.album == .food ? 12 : 15, relativeTo: .subheadline))
+                        .foregroundStyle(book.album == .food ? Paper.secondary : Paper.ink)
+                        .monospacedDigit()
+                        .accessibilityLabel(Text("Photo \(index + 1) of \(photos.count)"))
+                        .accessibilityValue(Text(verbatim: "\(index + 1)/\(photos.count)"))
+                        .accessibilityIdentifier("\(prefix).viewer.position")
+                }
                 Spacer()
 
                 Button {
@@ -267,14 +359,14 @@ struct WishlistPhotoViewer: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Delete photo"))
-                .accessibilityIdentifier("wishlist.viewer.delete")
+                .accessibilityIdentifier("\(prefix).viewer.delete")
                 .confirmationDialog(Text("Delete this photo?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button {
                         delete(at: index, in: photos)
                     } label: {
                         Text("Delete")
                     }
-                    .accessibilityIdentifier("wishlist.confirmDelete")
+                    .accessibilityIdentifier("\(prefix).confirmDelete")
                     Button(role: .cancel) {
                     } label: {
                         Text("Cancel")
@@ -296,13 +388,24 @@ struct WishlistPhotoViewer: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .accessibilityIdentifier("wishlist.viewer")
+            .accessibilityIdentifier("\(prefix).viewer")
         }
         .background(Paper.background.ignoresSafeArea())
         .tint(Paper.ink)
         .onChange(of: photos.isEmpty) { _, empty in
             if empty { dismiss() }
         }
+    }
+
+    /// Food: the day of the photo on screen.
+    private func dayTitle(_ photos: [WishlistPhoto], _ index: Int) -> String? {
+        guard book.album == .food, photos.indices.contains(index) else { return nil }
+        let calendar = PlannerLocale.calendar(locale: AppLocale.current)
+        let photo = photos[index]
+        return FoodDayTitle.text(
+            for: photo.day ?? PlannerDate(date: photo.created, calendar: calendar),
+            today: PlannerDate(date: AppClock.now, calendar: calendar), locale: AppLocale.current
+        )
     }
 
     /// Deletes the photo on screen and shows the next one (or the one before; none: closes).

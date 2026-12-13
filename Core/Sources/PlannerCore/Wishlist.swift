@@ -4,9 +4,34 @@ import ImageIO
 
 // MARK: - Photos and their list
 
+/// The app's two albums of photos. They work the same way; only their place differs.
+public enum PhotoAlbum: String, CaseIterable, Sendable, Hashable {
+    /// Things she would like to buy ("Λίστα επιθυμιών").
+    case wishlist
+    /// What she ate, day by day ("Φαγητό").
+    case food
+
+    /// The folder of its photos, on the device and in iCloud.
+    public var folder: String {
+        switch self {
+        case .wishlist: "Wishlist"
+        case .food: "Food"
+        }
+    }
+
+    /// Its list, in `Lists` (a `WishlistFile`).
+    public var listName: String {
+        switch self {
+        case .wishlist: WishlistFile.fileName
+        case .food: "food.json"
+        }
+    }
+}
+
 /// A photo of the wishlist ("Λίστα επιθυμιών"): something she would like to buy. The photo
 /// is a copy inside the app (`Wishlist/<id>.jpg`), not a link to the photo library, so it
 /// stays when the original is deleted there. Each file is written once and never changed.
+/// The photos of what she ate are the same, with their day.
 public struct WishlistPhoto: Codable, Sendable, Hashable, Identifiable {
     public var id: UUID
     public var created: Date
@@ -15,13 +40,18 @@ public struct WishlistPhoto: Codable, Sendable, Hashable, Identifiable {
     public var height: Int
     /// Set when it was brought back from a backup (so that other devices bring it back too).
     public var modified: Date?
+    /// Food only: the day it was taken.
+    public var day: PlannerDate?
 
-    public init(id: UUID = UUID(), created: Date = Date(), width: Int, height: Int, modified: Date? = nil) {
+    public init(
+        id: UUID = UUID(), created: Date = Date(), width: Int, height: Int, modified: Date? = nil, day: PlannerDate? = nil
+    ) {
         self.id = id
         self.created = created
         self.width = width
         self.height = height
         self.modified = modified
+        self.day = day
     }
 
     public var fileName: String { "\(id.uuidString).jpg" }
@@ -51,6 +81,27 @@ public struct WishlistFile: VersionedFile, Equatable {
     }
 
     public var tombstones: [Tombstone] { deleted ?? [] }
+}
+
+// MARK: - What she ate
+
+/// The photos of one day, in the order they were taken: breakfast first.
+public struct FoodDay: Sendable, Equatable, Identifiable {
+    public let date: PlannerDate
+    public let photos: [WishlistPhoto]
+
+    public var id: PlannerDate { date }
+
+    /// Newest day first. A photo without a day belongs to the one it was added on.
+    public static func days(of photos: [WishlistPhoto], calendar: Calendar) -> [FoodDay] {
+        Dictionary(grouping: photos) { $0.day ?? PlannerDate(date: $0.created, calendar: calendar) }
+            .map { date, photos in
+                FoodDay(date: date, photos: photos.sorted { a, b in
+                    a.created != b.created ? a.created < b.created : a.id.uuidString < b.id.uuidString
+                })
+            }
+            .sorted { $0.date > $1.date }
+    }
 }
 
 // MARK: - Image processing
@@ -112,6 +163,28 @@ public enum WishlistImages {
               let height = properties[kCGImagePropertyPixelHeight] as? Int,
               width > 0, height > 0 else { return nil }
         return (width, height)
+    }
+
+    /// When a picked photo was taken, from the camera's own note in it ("2026:12:13 21:04:55",
+    /// the clock where it was taken). `nil` when it says nothing, or something impossible
+    /// (before 2000, or after `now`: a camera with the wrong date).
+    public static func taken(_ data: Data, calendar: Calendar, now: Date = Date()) -> Date? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any],
+              let text = exif[kCGImagePropertyExifDateTimeOriginal] as? String else { return nil }
+        return takenDate(text, calendar: calendar, now: now)
+    }
+
+    static func takenDate(_ text: String, calendar: Calendar, now: Date) -> Date? {
+        let parts = text.split { $0 == ":" || $0 == " " }.compactMap { Int($0) }
+        guard parts.count == 6, parts[0] >= 2000,
+              let day = PlannerDate(validYear: parts[0], month: parts[1], day: parts[2]),
+              (0..<24).contains(parts[3]), (0..<60).contains(parts[4]), (0..<60).contains(parts[5]),
+              let date = calendar.date(from: DateComponents(
+                  year: day.year, month: day.month, day: day.day, hour: parts[3], minute: parts[4], second: parts[5]
+              )), date <= now else { return nil }
+        return date
     }
 
     /// The size of a saved photo file, if it is a readable image.
@@ -257,7 +330,8 @@ public final class WishlistStore: Sendable {
         }
         var adopted = 0
         for id in files.subtracting(seen).sorted(by: { $0.uuidString < $1.uuidString }) {
-            var photo = WishlistPhoto(id: id, created: now, width: 0, height: 0)
+            // Changed "long ago": its own entry, when it comes from another device, wins.
+            var photo = WishlistPhoto(id: id, created: now, width: 0, height: 0, modified: Date(timeIntervalSince1970: 0))
             guard let size = WishlistImages.pixelSize(of: url(of: photo)) else { continue }
             photo.width = size.width
             photo.height = size.height

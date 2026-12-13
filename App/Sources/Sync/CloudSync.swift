@@ -403,7 +403,7 @@ enum SyncOwnerError: Error {
 }
 
 /// What owns each synced file on this device: the writing engine (pages), the books of
-/// the lists, the wishlist. The sync hands them the other devices' versions.
+/// the lists, the photos. The sync hands them the other devices' versions.
 struct AppSyncOwner: SyncOwner {
     let ink: InkController
     let birthdays: BirthdayBook
@@ -411,7 +411,16 @@ struct AppSyncOwner: SyncOwner {
     let sketches: SketchBook
     let lists: ListBook
     let wishlist: WishlistBook
+    let food: WishlistBook
     let settings: SettingsBook
+
+    @MainActor
+    private func photos(of album: PhotoAlbum) -> WishlistBook {
+        switch album {
+        case .wishlist: wishlist
+        case .food: food
+        }
+    }
 
     func receive(_ data: Data, for path: SyncPath, replacing: String?) async throws -> Data {
         try await receiveOnMain(data, path, replacing)
@@ -430,14 +439,15 @@ struct AppSyncOwner: SyncOwner {
         switch path.kind {
         case .page(let page):
             return try await ink.receivePage(data, for: page, replacing: replacing)
-        case .photo(let id):
-            return try wishlist.receivePhoto(data, id: id)
+        case .photo(let album, let id):
+            return try photos(of: album).receivePhoto(data, id: id)
         case .list(let name):
             switch name {
             case JournalFile.fileName: return try journal.receive(data)
             case SketchFile.fileName: return try sketches.receive(data)
             case ListFile.todoFileName, ListFile.toBuyFileName: return try lists.receive(data, fileName: name)
-            case WishlistFile.fileName: return try wishlist.receive(data)
+            case PhotoAlbum.wishlist.listName: return try wishlist.receive(data)
+            case PhotoAlbum.food.listName: return try food.receive(data)
             case LocalBirthdayStore.fileName: return try birthdays.receive(data)
             case SettingsFile.fileName: return try settings.receive(data)
             default: throw SyncOwnerError.unknownFile(name)
@@ -454,8 +464,10 @@ struct AppSyncOwner: SyncOwner {
         for id in sketches.deletedSketchIDs {
             paths.insert(SyncPath(page: .sketch(id)).path)
         }
-        for id in wishlist.deletedPhotoIDs {
-            paths.insert(SyncPath(photo: id).path)
+        for album in PhotoAlbum.allCases {
+            for id in photos(of: album).deletedPhotoIDs {
+                paths.insert(SyncPath(photo: id, in: album).path)
+            }
         }
         return paths
     }
@@ -465,8 +477,8 @@ struct AppSyncOwner: SyncOwner {
         switch path.kind {
         case .page(let page):
             return ink.forgetIfNotOpen(page)
-        case .photo(let id):
-            wishlist.removeLocalPhoto(id)
+        case .photo(let album, let id):
+            photos(of: album).removeLocalPhoto(id)
             return true
         case .list:
             return false
@@ -482,6 +494,7 @@ struct AppSyncOwner: SyncOwner {
         sketches.waitUntilSaved()
         lists.waitUntilSaved()
         wishlist.waitUntilSaved()
+        food.waitUntilSaved()
         settings.waitUntilSaved()
     }
 
@@ -500,15 +513,16 @@ struct AppSyncOwner: SyncOwner {
         for (path, data) in entries {
             do {
                 switch path.kind {
-                case .photo(let id):
-                    _ = try wishlist.receivePhoto(data, id: id)
+                case .photo(let album, let id):
+                    _ = try photos(of: album).receivePhoto(data, id: id)
                     LocalChanges.post(path.path)
                 case .list(let name):
                     switch name {
                     case JournalFile.fileName: try journal.restore(data)
                     case SketchFile.fileName: try sketches.restore(data)
                     case ListFile.todoFileName, ListFile.toBuyFileName: try lists.restore(data, fileName: name)
-                    case WishlistFile.fileName: try wishlist.restore(data)
+                    case PhotoAlbum.wishlist.listName: try wishlist.restore(data)
+                    case PhotoAlbum.food.listName: try food.restore(data)
                     case LocalBirthdayStore.fileName: try birthdays.restore(data)
                     case SettingsFile.fileName: try settings.restore(data)
                     default: throw SyncOwnerError.unknownFile(name)

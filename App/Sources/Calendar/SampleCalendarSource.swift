@@ -68,6 +68,11 @@ final class SampleCalendarSource: CalendarSource {
             (18, t("Yoga", "Γιόγκα")), (20, t("Dinner", "Δείπνο")), (21, t("Film", "Ταινία")),
         ]
         masters += busy.map { timed($0.1, 21, $0.0, in: $0.0 == 10 ? "work" : "home") }
+        if LaunchOptions.fakeNotifications != nil {
+            // Trainings, for the snack reminder.
+            masters.append(timed("Kick boxing", 22, 19, 30, minutes: 90))
+            masters.append(timed("Kick boxing", 27, 19, 30, minutes: 90))
+        }
     }
 
     /// The events of the App Store screenshots (`Story`), all in one calendar.
