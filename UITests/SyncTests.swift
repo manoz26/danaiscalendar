@@ -81,8 +81,15 @@ final class SyncTests: XCTestCase {
         let backup = element(app, "debug.lastBackup")
         let made = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", "dcbackup "), object: backup)
         XCTAssertEqual(XCTWaiter().wait(for: [made], timeout: 15), .completed, "No backup file: \(backup.label)")
+        // The file is of use only if the share sheet comes up to keep it somewhere. The first
+        // one after the simulator starts can take many seconds.
+        let sheet = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ OR label == %@ OR label == %@", "ActivityListView", "Save to Files", "Αποθήκευση στα Αρχεία"))
+            .firstMatch
+        let shown = sheet.waitForExistence(timeout: 45)
         settle(1.5)
         save(app, "el-portrait-backup-share")
+        XCTAssertTrue(shown, "The share sheet did not open for the backup. \(app.debugDescription.suffix(6000))")
     }
 
     // MARK: - Helpers
