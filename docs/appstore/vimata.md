@@ -1,4 +1,15 @@
-# Υποβολή στο App Store: τι κάνεις εσύ
+# Υποβολή στο App Store
+
+**Η 1.0 (build 12) υποβλήθηκε στις 13/12/2026.** Ό,τι έχει μπει στο App Store Connect:
+
+- Δωρεάν, σε 174 χώρες (όλες εκτός από την ηπειρωτική Κίνα, που ζητάει δικές της άδειες). Όχι στο Mac App Store, γιατί δεν έχει δοκιμαστεί σε Mac.
+- Ηλικία 4+, «Data Not Collected», χωρίς περιεχόμενο τρίτων, αυτόματη κυκλοφορία μόλις εγκριθεί.
+- Απόρρητο: https://manoz26.github.io/danaiscalendar/privacy.html και `privacy-el.html`. Βοήθεια: https://manoz26.github.io/danaiscalendar/ και `el.html` (branch `gh-pages`).
+- Εικόνες: iPad 13" και iPhone 6.3" (1206×2622). Για iPhone η Apple ζητάει πια το μεσαίο μέγεθος· το 6.9" είναι προαιρετικό.
+
+**Για την επόμενη έκδοση:** νέο `MARKETING_VERSION` στο `project.yml`, push στο `main`, και μετά στο App Store Connect το + δίπλα στο «iOS App», «What's New» στις δύο γλώσσες, νέο build, υποβολή.
+
+Παρακάτω μένουν τα βήματα όπως γράφτηκαν για την πρώτη υποβολή.
 
 Όλα γίνονται στο https://appstoreconnect.apple.com → Apps → Danai's Calendar. Κάνε τα με τη σειρά.
 
