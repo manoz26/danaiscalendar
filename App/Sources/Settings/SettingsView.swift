@@ -168,6 +168,13 @@ struct SettingsView: View {
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("debug.reminders")
         }
+        .overlay(alignment: .bottom) {
+            Text(verbatim: reminders.debugSystem)
+                .font(.system(size: 2))
+                .foregroundStyle(.clear)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("debug.notifications")
+        }
         #endif
     }
 

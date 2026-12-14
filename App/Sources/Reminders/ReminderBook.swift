@@ -197,6 +197,9 @@ final class ReminderBook {
             if !settings.on.isEmpty {
                 await center.clearShown(nil, before: Date().addingTimeInterval(-3 * 3600))
             }
+            #if DEBUG
+            await readDebugSystem()
+            #endif
         }
     }
 
@@ -222,6 +225,9 @@ final class ReminderBook {
             let failed = await center.apply(messages)
             let counts = ReminderKind.allCases.map { kind in "\(kind.rawValue) \(plan.filter { $0.kind == kind }.count)" }
             AppLog.info("Reminders set: \(counts.joined(separator: ", "))\(failed == 0 ? "" : ", failed \(failed)")")
+            #if DEBUG
+            await readDebugSystem()
+            #endif
         }
     }
 
@@ -302,6 +308,14 @@ final class ReminderBook {
     var debugSummary: String {
         let counts = ReminderKind.allCases.map { kind in "\(kind.rawValue) \(planned.filter { $0.kind == kind }.count)" }
         return "\(access.rawValue): \(counts.joined(separator: ", "))"
+    }
+
+    /// For the UI tests: what the system itself has, waiting and shown.
+    private(set) var debugSystem = ""
+
+    private func readDebugSystem() async {
+        guard let center = center as? SystemReminderCenter else { return }
+        debugSystem = await center.debugState()
     }
     #endif
 }

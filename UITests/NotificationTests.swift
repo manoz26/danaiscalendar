@@ -36,6 +36,9 @@ final class NotificationTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Glasses today: 0"].waitForExistence(timeout: 10))
         save(app, "en-portrait-notification-set")
         settle(2)
+        let system = element(app, "debug.notifications")
+        print("NOTIFICATIONS set: \(system.label)")
+        XCTAssertTrue(system.label.hasPrefix("waiting 1, "), system.label)
         XCUIDevice.shared.press(.home)
 
         // The banner stays for about five seconds, less than it can take to look for it here:
@@ -49,7 +52,13 @@ final class NotificationTests: XCTestCase {
             settle(2)
         }
         save(app, "en-portrait-notification-water")
-        XCTAssertTrue(reminder.waitForExistence(timeout: 5), "The water reminder did not come\n\(springboard.debugDescription)")
+        if !reminder.waitForExistence(timeout: 5) {
+            let screen = springboard.debugDescription
+            app.activate()
+            settle(3)
+            XCTFail("The water reminder did not come. The system: \(system.label) at \(Date())\n\(screen)")
+            return
+        }
 
         let drank = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@", "I drank")).firstMatch

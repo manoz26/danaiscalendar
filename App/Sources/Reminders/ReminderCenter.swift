@@ -89,6 +89,23 @@ struct SystemReminderCenter: ReminderCenter {
         }
     }
 
+    #if DEBUG
+    /// For the UI tests: "waiting 1, next 22:58, shown 0".
+    func debugState() async -> String {
+        let (count, next): (Int, Date?) = await withCheckedContinuation { continuation in
+            UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+                let dates = requests.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+                continuation.resume(returning: (requests.count, dates.min()))
+            }
+        }
+        let shown: Int = await withCheckedContinuation { continuation in
+            UNUserNotificationCenter.current().getDeliveredNotifications { continuation.resume(returning: $0.count) }
+        }
+        let time = next.map { $0.formatted(.iso8601) } ?? "none"
+        return "waiting \(count), next \(time), shown \(shown)"
+    }
+    #endif
+
     private func waiting() async -> [String] {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
