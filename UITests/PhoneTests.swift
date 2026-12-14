@@ -240,6 +240,11 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(photos.count, 5)
         XCTAssertTrue(app.buttons["wishlist.add"].exists)
         settle(2)
+        // The last of the names does not fit on a small iPhone: chosen, it scrolls into view whole.
+        XCTAssertLessThanOrEqual(
+            element(app, "phone.lists.wishlist").frame.maxX, element(app, "settings.button").frame.minX + 1,
+            "The name of the open list is cut off"
+        )
         save(app, "en-portrait-phone-wishlist")
         photos.element(boundBy: 0).tap()
         XCTAssertTrue(element(app, "wishlist.viewer.position").waitForExistence(timeout: 10), "The photo did not open")

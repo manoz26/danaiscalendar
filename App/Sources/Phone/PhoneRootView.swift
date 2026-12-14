@@ -789,7 +789,8 @@ struct PhoneTabBar: View {
 }
 
 /// A row of names in small capitals, the chosen one black and underlined (like JOURNAL and
-/// SKETCHES of the iPad's bar), with the gear at its right end.
+/// SKETCHES of the iPad's bar), with the gear at its right end. Where they do not all fit
+/// (the lists on a small iPhone) the row scrolls, and the chosen one is always whole.
 struct PhoneSegments<Value: Hashable>: View {
     struct Item {
         let value: Value
@@ -804,39 +805,45 @@ struct PhoneSegments<Value: Hashable>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    ForEach(items, id: \.value) { item in
-                        let isOpen = item.value == selection
-                        Button {
-                            onSelect(item.value)
-                        } label: {
-                            Text(verbatim: PlannerText.uppercased(item.title, locale: AppLocale.current))
-                                .font(.inter(isOpen ? .bold : .semibold, size: 12, relativeTo: .caption))
-                                .tracking(1.1)
-                                .lineLimit(1)
-                                .fixedSize()
-                                .foregroundStyle(isOpen ? Paper.ink : Paper.tabLabel)
-                                .padding(.horizontal, 9)
-                                .frame(minHeight: 46)
-                                .overlay(alignment: .bottom) {
-                                    if isOpen {
-                                        Rectangle()
-                                            .fill(Paper.ink)
-                                            .frame(height: 2)
-                                            .padding(.horizontal, 9)
-                                            .padding(.bottom, 9)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 2) {
+                        ForEach(items, id: \.value) { item in
+                            let isOpen = item.value == selection
+                            Button {
+                                onSelect(item.value)
+                            } label: {
+                                Text(verbatim: PlannerText.uppercased(item.title, locale: AppLocale.current))
+                                    .font(.inter(isOpen ? .bold : .semibold, size: 12, relativeTo: .caption))
+                                    .tracking(1.1)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                                    .foregroundStyle(isOpen ? Paper.ink : Paper.tabLabel)
+                                    .padding(.horizontal, 9)
+                                    .frame(minHeight: 46)
+                                    .overlay(alignment: .bottom) {
+                                        if isOpen {
+                                            Rectangle()
+                                                .fill(Paper.ink)
+                                                .frame(height: 2)
+                                                .padding(.horizontal, 9)
+                                                .padding(.bottom, 9)
+                                        }
                                     }
-                                }
-                                .contentShape(Rectangle())
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(verbatim: item.title))
+                            .accessibilityAddTraits(isOpen ? .isSelected : [])
+                            .accessibilityIdentifier(item.identifier)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(verbatim: item.title))
-                        .accessibilityAddTraits(isOpen ? .isSelected : [])
-                        .accessibilityIdentifier(item.identifier)
                     }
+                    .padding(.horizontal, 6)
                 }
-                .padding(.horizontal, 6)
+                .onAppear { proxy.scrollTo(selection, anchor: .center) }
+                .onChange(of: selection) { _, chosen in
+                    withAnimation { proxy.scrollTo(chosen, anchor: .center) }
+                }
             }
             SettingsButton(compact: true, action: onSettings)
                 .padding(.trailing, 4)
