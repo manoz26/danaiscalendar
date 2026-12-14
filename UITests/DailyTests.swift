@@ -145,12 +145,14 @@ final class DailyTests: XCTestCase {
         save(app, "el-portrait-week-habits")
 
         // Ticks in the boxes of Monday to Wednesday, over the seven columns at the right.
+        var boxes: [CGRect] = []
         for (line, days) in [(1, [0, 1, 2]), (2, [0, 2]), (3, [1])] {
             let frame = element(app, "habit.\(line)").frame
             // 438 canvas units wide, a column every 34.
             let unit = frame.width / 438
             for day in days {
                 let center = CGPoint(x: frame.maxX - unit * 34 * (CGFloat(6 - day) + 0.5), y: frame.midY)
+                boxes.append(CGRect(x: center.x, y: center.y, width: 0, height: 0).insetBy(dx: -7 * unit, dy: -7 * unit))
                 let points = [CGPoint(x: -6, y: 0), CGPoint(x: -2, y: 5), CGPoint(x: 8, y: -8)].map {
                     CGPoint(x: center.x + $0.x * unit, y: center.y + $0.y * unit)
                 }
@@ -160,7 +162,7 @@ final class DailyTests: XCTestCase {
                 settle(0.5)
             }
         }
-        settle()
+        checkTicks(app, boxes, "after ticking")
         save(app, "el-portrait-week-habits-ticked")
 
         // The week before has none; the next one has.
@@ -171,6 +173,28 @@ final class DailyTests: XCTestCase {
         tap(app, "nav.next")
         waitForPage(app, "week:2029-03-26")
         XCTAssertTrue(element(app, "habit.1").exists)
+
+        // Back on the week she ticked: everything is still there.
+        tap(app, "nav.previous")
+        waitForPage(app, "week:2029-03-19")
+        checkTicks(app, boxes, "back on the week")
+    }
+
+    /// Every tick is in the page's ink, and drawn inside its box. A busy simulator can take
+    /// seconds to draw what is already there.
+    @MainActor
+    private func checkTicks(_ app: XCUIApplication, _ boxes: [CGRect], _ moment: String) {
+        let start = Date()
+        var missing = boxes.count
+        repeat {
+            settle()
+            let pixels = ScreenPixels(XCUIScreen.main.screenshot())
+            missing = boxes.filter { pixels.averageColor(in: $0).red > 240 }.count
+        } while missing > 0 && Date().timeIntervalSince(start) < 20
+        let ink = element(app, "debug.inkGeometry").label
+        print("HABITS \(moment): \(missing) of \(boxes.count) ticks not drawn after \(Date().timeIntervalSince(start)) s; \(ink.prefix(700))")
+        XCTAssertTrue(ink.contains("ink: \(boxes.count) strokes"), "\(moment), the ink is not all there: \(ink)")
+        XCTAssertEqual(missing, 0, "\(moment), ticks are not drawn: \(ink)")
     }
 
     @MainActor
