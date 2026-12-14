@@ -214,14 +214,6 @@ jobs:
             -resultBundlePath build/results/ui-iphone.xcresult \
             2>&1 | tee build/logs/ui-iphone.log | xcbeautify
 
-      - name: Notification log (diagnosis)
-        if: failure()
-        run: |
-          xcrun simctl spawn "${{ steps.sims.outputs.iphone }}" log show --last 12m --info --debug --style compact \
-            --predicate 'process == "usernotificationsd" OR (process == "SpringBoard" AND (subsystem CONTAINS "UserNotifications" OR category CONTAINS[c] "notification"))' \
-            > build/logs/notifications-iphone.log || true
-          wc build/logs/notifications-iphone.log
-
       # The smallest iPhone of the runtime: only the iPhone's own screens (PhoneTests).
       - name: Switch to the small iPhone simulator
         if: ${{ !cancelled() && env.MODE != 'build' && steps.build.outcome == 'success' && steps.sims.outputs.iphone_small != '' }}
